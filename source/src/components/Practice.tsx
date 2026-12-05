@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { Csc138Chapter } from '../data/csc138Course'
-import { csc138ChapterList } from '../data/csc138Course'
+import { csc138ChapterList, type Csc138Chapter } from '../data/csc138Course'
+import { chapter6Worksheets } from '../data/courseChapter6'
+import { chapter7Worksheets } from '../data/courseChapter7'
 import type { Csc138ChapterId } from '../types'
 import { calculateDelayMs } from '../lib/progress'
 import { Csc138Chapter2Practice } from './Csc138Chapter2Practice'
@@ -8,7 +9,8 @@ import { Csc138Chapter3Practice } from './Csc138Chapter3Practice'
 import { Csc138Chapter4Practice } from './Csc138Chapter4Practice'
 import { Csc138Chapter5Practice } from './Csc138Chapter5Practice'
 import { Icon } from './Icons'
-import { MathText } from './MathText'
+import { NetworkQuiz } from './NetworkQuiz'
+import { NetworkWorksheet, NetworkWorkshopIndex } from './NetworkWorksheet'
 
 type Props = {
   chapter: Csc138Chapter
@@ -92,33 +94,33 @@ function ProtocolSequencer({ complete }: { complete: () => void }) {
   </section>
 }
 
-function ChapterQuiz({ chapter, recordQuiz }: { chapter: Csc138Chapter; recordQuiz: (score: number) => void }) {
-  const [answers, setAnswers] = useState<Record<string, number>>({})
-  const [submitted, setSubmitted] = useState(false)
-  const score = chapter.quizQuestions.filter(question => answers[question.id] === question.answer).length
-  const submit = () => { setSubmitted(true); recordQuiz(score) }
-  const retry = () => { setAnswers({}); setSubmitted(false) }
-  return <section className="quiz-panel" aria-labelledby="quiz-title">
-    <div className="quiz-intro"><span>CHAPTER {chapter.number} CHECK</span><h2 id="quiz-title">Test the big picture</h2><p>{chapter.quizQuestions.length} questions covering the chapter's major concepts. Each answer includes an explanation after submission.</p></div>
-    {chapter.quizQuestions.map((question, questionIndex) => <fieldset className="question-card" key={question.id} disabled={submitted}>
-      <legend><span>{String(questionIndex + 1).padStart(2, '0')}</span><MathText>{question.prompt}</MathText></legend>
-      <div className="answer-list">{question.choices.map((choice, choiceIndex) => {
-        const state = submitted ? choiceIndex === question.answer ? 'right' : answers[question.id] === choiceIndex ? 'wrong' : '' : ''
-        return <label className={state} key={choice}><input type="radio" name={question.id} checked={answers[question.id] === choiceIndex} onChange={() => setAnswers({ ...answers, [question.id]: choiceIndex })}/><span className="answer-letter">{String.fromCharCode(65 + choiceIndex)}</span><MathText>{choice}</MathText></label>
-      })}</div>
-      {submitted && <p className="answer-explanation"><MathText>{question.explanation}</MathText></p>}
-    </fieldset>)}
-    {!submitted ? <button className="button" disabled={Object.keys(answers).length !== chapter.quizQuestions.length} onClick={submit}>Submit answers</button> : <div className="quiz-result"><div><span>Your score</span><strong>{score}<small>/{chapter.quizQuestions.length}</small></strong></div><p>{score >= Math.ceil(chapter.quizQuestions.length * 0.8) ? `Strong work. You have the Chapter ${chapter.number} foundation.` : 'Review the explanations and revisit the lessons that need reinforcement.'}</p><button className="button button-ghost" onClick={retry}>Try again</button></div>}
-  </section>
+const practiceTitles: Record<Csc138ChapterId, string> = {
+  chapter1: 'Learn by moving packets.', chapter2: 'Learn by tracing requests.', chapter3: 'Learn by recovering delivery.',
+  chapter4: 'Learn by following IP.', chapter5: 'Learn by computing routes.', chapter6: 'Link layer and LAN practice', chapter7: 'Wireless and mobility practice',
 }
 
-export function Practice({ chapter, completedActivities, completeActivity, recordQuiz, selectChapter }: Props) {
+function ChapterLabs({ chapter, completedActivities, completeActivity }: Pick<Props, 'chapter' | 'completedActivities' | 'completeActivity'>) {
+  switch (chapter.id) {
+    case 'chapter1': return <div className="labs-stack"><DelayCalculator complete={() => completeActivity('delay')}/><QueueSimulator complete={() => completeActivity('queue')}/><ProtocolSequencer complete={() => completeActivity('protocol')}/></div>
+    case 'chapter2': return <Csc138Chapter2Practice completeActivity={completeActivity}/>
+    case 'chapter3': return <Csc138Chapter3Practice completeActivity={completeActivity}/>
+    case 'chapter4': return <Csc138Chapter4Practice completedActivities={completedActivities} completeActivity={completeActivity}/>
+    case 'chapter5': return <Csc138Chapter5Practice completedActivities={completedActivities} completeActivity={completeActivity}/>
+    case 'chapter6':
+    case 'chapter7': {
+      const items = chapter.id === 'chapter6' ? chapter6Worksheets : chapter7Worksheets
+      return <div className="labs-stack network-labs"><NetworkWorkshopIndex items={items}/>{items.map(item => <NetworkWorksheet key={item.id} worksheet={item} completed={completedActivities.includes(item.id)} onComplete={() => completeActivity(item.id)}/>)}</div>
+    }
+  }
+}
+
+export default function Practice({ chapter, completedActivities, completeActivity, recordQuiz, selectChapter }: Props) {
   const [tab, setTab] = useState<'labs' | 'quiz'>('labs')
   const completedCount = chapter.activityIds.filter(id => completedActivities.includes(id)).length
   return <div className="page practice-page">
-    <header className="page-heading"><div><span className="kicker">Chapter {chapter.number} practice center</span><h1>{chapter.id === 'chapter1' ? 'Learn by moving packets.' : chapter.id === 'chapter2' ? 'Learn by tracing requests.' : chapter.id === 'chapter4' ? 'Learn by following IP.' : chapter.id === 'chapter5' ? 'Learn by computing routes.' : 'Learn by recovering delivery.'}</h1><p>Change the inputs, watch the system react, and use feedback to correct your mental model.</p></div><div className="practice-score"><b>{completedCount}/{chapter.activityIds.length}</b><span>labs complete</span></div></header>
+    <header className="page-heading"><div><span className="kicker">Chapter {chapter.number} practice center</span><h1>{practiceTitles[chapter.id]}</h1><p>Work through a lab or take the chapter quiz.{Number(chapter.number) >= 5 && <> Then try the <a href="#/student/csc138/final">mixed final review for Chapters 5–7</a>.</>}</p></div><div className="practice-score"><b>{completedCount}/{chapter.activityIds.length}</b><span>labs complete</span></div></header>
     <div className="chapter-switch" aria-label="Practice chapter">{csc138ChapterList.map(item => <button key={item.id} className={chapter.id === item.id ? 'active' : ''} onClick={() => selectChapter(item.id)}>Chapter {item.number}</button>)}</div>
     <div className="tab-bar" role="tablist"><button role="tab" aria-selected={tab === 'labs'} onClick={() => setTab('labs')}>Interactive labs</button><button role="tab" aria-selected={tab === 'quiz'} onClick={() => setTab('quiz')}>Chapter quiz</button></div>
-    {tab === 'labs' ? chapter.id === 'chapter1' ? <div className="labs-stack"><DelayCalculator complete={() => completeActivity('delay')}/><QueueSimulator complete={() => completeActivity('queue')}/><ProtocolSequencer complete={() => completeActivity('protocol')}/></div> : chapter.id === 'chapter2' ? <Csc138Chapter2Practice completeActivity={completeActivity}/> : chapter.id === 'chapter4' ? <Csc138Chapter4Practice completedActivities={completedActivities} completeActivity={completeActivity}/> : chapter.id === 'chapter5' ? <Csc138Chapter5Practice completedActivities={completedActivities} completeActivity={completeActivity}/> : <Csc138Chapter3Practice completeActivity={completeActivity}/> : <ChapterQuiz chapter={chapter} recordQuiz={recordQuiz}/>}
+    {tab === 'labs' ? <ChapterLabs chapter={chapter} completedActivities={completedActivities} completeActivity={completeActivity}/> : <NetworkQuiz questions={chapter.quizQuestions} label={`CHAPTER ${chapter.number} CHECK`} title="Test the big picture" instructions={`${chapter.quizQuestions.length} questions covering the chapter's major concepts. Each answer includes an explanation after submission.`} recordScore={recordQuiz}/>}
   </div>
 }

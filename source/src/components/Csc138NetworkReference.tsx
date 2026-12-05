@@ -1,4 +1,4 @@
-import { RoutingGraphVisual } from './Csc138Chapter5Practice'
+import { RoutingGraphVisual } from './RoutingGraphVisual'
 import { MathText } from './MathText'
 import './networkPractice.css'
 

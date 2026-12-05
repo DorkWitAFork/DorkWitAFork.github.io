@@ -133,7 +133,7 @@ export function StudentLibrary() {
     <main className="library-page">
       <header className="library-heading"><div><span className="folio-index">STUDENT DESK / FALL 2026</span><h1>Choose a<br/><em>field guide.</em></h1></div><p>Course notes transformed into focused lessons, interactive practice, and quick reference material. Progress stays in your browser.</p></header>
       <section className="course-grid" aria-label="Available courses">
-        <a className="course-card network-course" href="#/student/csc138/dashboard"><div className="course-card-top"><span>CSC 138</span><i>UPDATED</i></div><div className="course-card-copy"><h2>Computer Network Fundamentals</h2><p>Dr. Bang Tran · Chapters 1-5</p></div><span className="course-launch">Open Network Lab <Icon name="arrow"/></span></a>
+        <a className="course-card network-course" href="#/student/csc138/dashboard"><div className="course-card-top"><span>CSC 138</span><i>UPDATED</i></div><div className="course-card-copy"><h2>Computer Network Fundamentals</h2><p>Dr. Bang Tran · Chapters 1–7</p></div><span className="course-launch">Open Network Lab <Icon name="arrow"/></span></a>
         <article className="course-card course-coming-soon"><div className="course-card-top"><span>CSC 139</span></div><div className="course-card-copy"><h2>Operating System Principles</h2><p>Prof. Tarek Sakakini</p></div><span className="course-launch">Coming Soon</span></article>
         <article className="course-card course-coming-soon"><div className="course-card-top"><span>CSC 179</span></div><div className="course-card-copy"><h2>Software Testing and Quality Assurance</h2><p>Dr. Ahmed Salem</p></div><span className="course-launch">Coming Soon</span></article>
       </section>

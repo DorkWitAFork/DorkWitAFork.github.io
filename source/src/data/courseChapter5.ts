@@ -1,4 +1,5 @@
 import type { Lesson, QuizQuestion } from '../types'
+import { protocolGlossary, protocolLessons, protocolQuestions, protocolWorksheets } from './courseChapter5Protocols'
 
 const ls = 'Chapter5 - Link State Algorithm.pdf'
 const dv = 'Chapter5 - Distance Vector Algorithm.pdf'
@@ -12,7 +13,7 @@ export const chapter5Lessons: Lesson[] = [
     sections: [
       { title: 'Use a table versus create a table', body: 'Forwarding moves one arriving packet from an input to an output using installed information. Routing determines useful paths across a network and produces that information. The control plane may operate on a slower timescale than per-packet forwarding, but its decisions shape the paths followed by the data plane.' },
       { title: 'Two control-plane structures', body: 'In per-router control, components running in each router exchange control messages and compute routing information. In SDN, a logically centralized controller computes and installs forwarding rules through control agents. The controller can be physically replicated. In either structure, packets normally use installed rules locally rather than requesting a new full path for every arrival.' },
-      { title: 'Current scope', body: 'These two decks develop graph models, link-state Dijkstra computations, and distance-vector Bellman-Ford updates. OSPF, BGP, the detailed SDN control plane, ICMP, and network management appear on roadmap slides but are not yet developed here. Use the textbook to clarify the covered algorithms rather than treating the roadmap as a completed protocol lesson.' },
+      { title: 'From algorithms to protocols', body: 'First learn how link state and distance vectors compute routes on a graph. Then use those ideas inside an OSPF area, combine BGP reachability with an internal route to a gateway, and trace how an SDN controller installs a forwarding decision. The lecture roadmap also names ICMP and network management; they are not developed in the supplied Chapter 5 decks.' },
     ], keyTerms: ['routing', 'forwarding', 'control plane', 'per-router control', 'logically centralized'], source: `${ls} slides 2–8; ${book} pp. 408–410`,
   },
   {
@@ -95,6 +96,7 @@ export const chapter5Lessons: Lesson[] = [
       { title: 'Bad information and robustness', body: 'An LS router can advertise a false attached-link cost; other routers may compute bad routes from that claim, though each computes its own table. A DV router can advertise implausibly low costs to many destinations; neighboring routers may select and propagate those estimates, attracting traffic into a black hole. Neither approach is immune to faulty or malicious advertisements.' },
     ], keyTerms: ['link state', 'distance vector', 'robustness', 'black hole', 'convergence time'], source: `${dv} slide 24; ${book} pp. 424–425`,
   },
+  ...protocolLessons,
 ]
 
 export const chapter5Glossary: Array<[string, string]> = [
@@ -112,6 +114,7 @@ export const chapter5Glossary: Array<[string, string]> = [
   ['Poisoned reverse', 'Advertise infinity for a destination back to the neighbor used as its next hop.'],
   ['Route oscillation', 'Repeated route changes, for example due to synchronized load-sensitive cost feedback.'],
   ['Black hole', 'A route that attracts traffic but fails to deliver it onward toward its destination.'],
+  ...protocolGlossary,
 ]
 
 export const chapter5QuizQuestions: QuizQuestion[] = [
@@ -133,6 +136,7 @@ export const chapter5QuizQuestions: QuizQuestion[] = [
   { id: 'ch5-q16', prompt: 'Does poisoned reverse eliminate all routing loops?', choices: ['Yes, even arbitrary loops', 'No; loops of three or more routers can remain', 'Only in IPv6', 'Only when all links cost zero'], answer: 1, explanation: 'It handles the immediate reverse dependency, not every longer loop.' },
   { id: 'ch5-q17', prompt: 'Why can load-sensitive shortest-path routing oscillate?', choices: ['Traffic shifts alter the very costs used to select paths', 'Dijkstra always returns random distances', 'Link costs can never change', 'Forwarding tables contain no destinations'], answer: 0, explanation: 'Many nodes moving to an idle path can make it busy and expensive, prompting another synchronized move.' },
   { id: 'ch5-q18', prompt: 'Which control-message description is accurate?', choices: ['LS sends destination estimates only to neighbors; DV floods all links', 'LS disseminates local link state; DV exchanges distance estimates with neighbors', 'Both require a physical central server', 'Neither exchanges routing information'], answer: 1, explanation: 'LS builds a global map from local-link advertisements; DV propagates estimated destination costs neighbor by neighbor.' },
+  ...protocolQuestions,
 ]
 
-export const chapter5ActivityIds = ['ch5-control-model', 'ch5-graph-cost', 'ch5-dijkstra-trace', 'ch5-forwarding-table', 'ch5-ls-complexity', 'ch5-bellman-ford', 'ch5-dv-rounds', 'ch5-link-change', 'ch5-compare'] as const
+export const chapter5ActivityIds = ['ch5-control-model', 'ch5-graph-cost', 'ch5-dijkstra-trace', 'ch5-forwarding-table', 'ch5-ls-complexity', 'ch5-bellman-ford', 'ch5-dv-rounds', 'ch5-link-change', 'ch5-compare', ...protocolWorksheets.map(item => item.id)]
