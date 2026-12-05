@@ -1,7 +1,8 @@
 export type View = 'dashboard' | 'roadmap' | 'chapter1' | 'practice' | 'reference'
 
-export type Csc138ChapterId = 'chapter1' | 'chapter2' | 'chapter3' | 'chapter4' | 'chapter5'
-export type Csc138View = View | Csc138ChapterId | 'midterm'
+export const csc138ChapterIds = ['chapter1', 'chapter2', 'chapter3', 'chapter4', 'chapter5', 'chapter6', 'chapter7'] as const
+export type Csc138ChapterId = typeof csc138ChapterIds[number]
+export type Csc138View = View | Csc138ChapterId | 'midterm' | 'final'
 export type Csc139ChapterId = 'chapter1' | 'chapter2'
 export type Csc139View = View | 'chapter2'
 

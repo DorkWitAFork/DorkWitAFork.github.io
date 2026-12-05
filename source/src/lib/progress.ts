@@ -1,12 +1,7 @@
 import type { ChapterQuizProgress, Csc138Progress } from '../types'
+import { csc138ChapterList } from '../data/csc138Course'
 
 export const STORAGE_KEY = 'csc138-progress-v1'
-
-const emptyChapter1Quiz: ChapterQuizProgress = { attempts: 0, bestScore: 0, total: 10 }
-const emptyChapter2Quiz: ChapterQuizProgress = { attempts: 0, bestScore: 0, total: 26 }
-const emptyChapter3Quiz: ChapterQuizProgress = { attempts: 0, bestScore: 0, total: 24 }
-const emptyChapter4Quiz: ChapterQuizProgress = { attempts: 0, bestScore: 0, total: 42 }
-const emptyChapter5Quiz: ChapterQuizProgress = { attempts: 0, bestScore: 0, total: 18 }
 
 export const emptyProgress: Csc138Progress = {
   version: 1,
@@ -15,13 +10,9 @@ export const emptyProgress: Csc138Progress = {
   quizAttempts: 0,
   bestQuizScore: 0,
   lastVisited: 'dashboard',
-  chapterQuizzes: {
-    chapter1: { ...emptyChapter1Quiz },
-    chapter2: { ...emptyChapter2Quiz },
-    chapter3: { ...emptyChapter3Quiz },
-    chapter4: { ...emptyChapter4Quiz },
-    chapter5: { ...emptyChapter5Quiz },
-  },
+  chapterQuizzes: Object.fromEntries(csc138ChapterList.map(chapter => [chapter.id, {
+    attempts: 0, bestScore: 0, total: chapter.quizQuestions.length,
+  }])) as Csc138Progress['chapterQuizzes'],
 }
 
 function validNumber(value: unknown, fallback: number) {
@@ -49,6 +40,11 @@ export function loadProgress(storage: Pick<Storage, 'getItem'> = localStorage): 
       bestScore: validNumber(parsed.bestQuizScore, 0),
       total: 10,
     }
+    const chapterQuizzes = { ...emptyProgress.chapterQuizzes }
+    for (const { id } of csc138ChapterList) {
+      const saved = loadQuiz(parsed.chapterQuizzes?.[id], id === 'chapter1' ? legacyChapter1 : chapterQuizzes[id])
+      if (saved.attempts > 0) chapterQuizzes[id] = saved
+    }
     return {
       ...emptyProgress,
       ...parsed,
@@ -56,13 +52,7 @@ export function loadProgress(storage: Pick<Storage, 'getItem'> = localStorage): 
       bestQuizScore: legacyChapter1.bestScore,
       completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons.filter(id => typeof id === 'string') : [],
       completedActivities: Array.isArray(parsed.completedActivities) ? parsed.completedActivities.filter(id => typeof id === 'string') : [],
-      chapterQuizzes: {
-        chapter1: loadQuiz(parsed.chapterQuizzes?.chapter1, legacyChapter1),
-        chapter2: loadQuiz(parsed.chapterQuizzes?.chapter2, { ...emptyChapter2Quiz }),
-        chapter3: loadQuiz(parsed.chapterQuizzes?.chapter3, { ...emptyChapter3Quiz }),
-        chapter4: loadQuiz(parsed.chapterQuizzes?.chapter4, { ...emptyChapter4Quiz }),
-        chapter5: loadQuiz(parsed.chapterQuizzes?.chapter5, { ...emptyChapter5Quiz }),
-      },
+      chapterQuizzes,
     }
   } catch {
     return emptyProgress
@@ -76,7 +66,7 @@ export function saveProgress(progress: Csc138Progress, storage: Pick<Storage, 's
 export function recordQuizAttempt(previous: ChapterQuizProgress, score: number, total: number): ChapterQuizProgress {
   const previousRate = previous.total > 0 ? previous.bestScore / previous.total : 0
   const nextRate = total > 0 ? score / total : 0
-  return nextRate > previousRate
+  return previous.attempts === 0 || nextRate > previousRate
     ? { attempts: previous.attempts + 1, bestScore: score, total }
     : { ...previous, attempts: previous.attempts + 1 }
 }

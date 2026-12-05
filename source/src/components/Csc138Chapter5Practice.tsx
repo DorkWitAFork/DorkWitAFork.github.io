@@ -1,20 +1,9 @@
 import { useState } from 'react'
 import { chapter5Worksheets, type NetworkWorksheet as Worksheet } from '../data/networkWorksheets'
+import { protocolWorksheets } from '../data/courseChapter5Protocols'
 import { dijkstraTrace, displayCost, distanceVectorRound, initialVectors, lectureGraph } from '../lib/routingAlgorithms'
 import { NetworkWorksheet, NetworkWorkshopIndex, type NetworkPracticeProps } from './NetworkWorksheet'
-
-const positions: Record<string, [number, number]> = { u: [55, 160], v: [200, 45], w: [395, 65], x: [200, 280], y: [395, 260], z: [545, 160] }
-
-export function RoutingGraphVisual() {
-  return <figure className="routing-graph"><svg viewBox="0 0 600 330" role="img" aria-labelledby="routing-graph-title routing-graph-description"><title id="routing-graph-title">Six-router weighted lecture graph</title><desc id="routing-graph-description">Undirected links: {lectureGraph.edges.map(([a, b, cost]) => `${a} to ${b} cost ${cost}`).join('; ')}.</desc>
-    {lectureGraph.edges.map(([a, b, cost]) => {
-      const [x1, y1] = positions[a]; const [x2, y2] = positions[b]
-      const x = (x1 + x2) / 2; const y = (y1 + y2) / 2
-      return <g key={`${a}-${b}`}><line x1={x1} y1={y1} x2={x2} y2={y2}/><rect x={x - 12} y={y - 13} width="24" height="26" rx="4"/><text x={x} y={y + 6}>{cost}</text></g>
-    })}
-    {lectureGraph.nodes.map(node => <g key={node}><circle cx={positions[node][0]} cy={positions[node][1]} r="22"/><text className="routing-node" x={positions[node][0]} y={positions[node][1] + 6}>{node}</text></g>)}
-  </svg><figcaption>Undirected lecture graph. Every line label is a link cost, not a hop count. Source: u.</figcaption></figure>
-}
+import { RoutingGraphVisual } from './RoutingGraphVisual'
 
 function DijkstraLab({ completedActivities, completeActivity }: NetworkPracticeProps) {
   const trace = dijkstraTrace(lectureGraph, 'u')
@@ -66,7 +55,7 @@ export function Csc138Chapter5Practice(props: NetworkPracticeProps) {
     return <NetworkWorksheet key={id} worksheet={item} completed={props.completedActivities.includes(id)} onComplete={() => props.completeActivity(id)}/>
   }
   return <div className="labs-stack network-labs">
-    <NetworkWorkshopIndex items={[...chapter5Worksheets, { id: 'ch5-dijkstra-trace', title: 'Dijkstra step-by-step trace' }, { id: 'ch5-dv-rounds', title: 'Distance-vector round exchange' }]}/>
+    <NetworkWorkshopIndex items={[...chapter5Worksheets, { id: 'ch5-dijkstra-trace', title: 'Dijkstra step-by-step trace' }, { id: 'ch5-dv-rounds', title: 'Distance-vector round exchange' }, ...protocolWorksheets]}/>
     {worksheet('ch5-control-model')}
     {worksheet('ch5-graph-cost')}
     <section className="lab-panel"><h2>Shared topology for the routing workshops</h2><RoutingGraphVisual/><p className="lab-note">Dijkstra and distance vector use the same graph so you can compare their answers. The trace breaks ties alphabetically; the slides may use another valid tie order.</p></section>
@@ -77,5 +66,6 @@ export function Csc138Chapter5Practice(props: NetworkPracticeProps) {
     <DistanceVectorLab {...props}/>
     {worksheet('ch5-link-change')}
     {worksheet('ch5-compare')}
+    {protocolWorksheets.map(item => <NetworkWorksheet key={item.id} worksheet={item} completed={props.completedActivities.includes(item.id)} onComplete={() => props.completeActivity(item.id)}/>)}
   </div>
 }

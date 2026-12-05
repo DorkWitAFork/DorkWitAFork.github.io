@@ -122,9 +122,9 @@ export const semesterWeeks = [
   ['06-07', 'Transport layer', 'Chapter 3', 'Available', 'Process delivery, multiplexing, UDP, checksums, reliable transfer, stop-and-wait, and pipelining motivation'],
   ['08', 'Midterm checkpoint', 'Review', 'Provisional', 'Concept synthesis, calculations, packet analysis, and exam preparation'],
   ['09-10', 'Network data plane', 'Chapter 4', 'Available', 'Router internals, IPv4/subnet allocation, DHCP, NAT, IPv6 tunneling, generalized forwarding, and middleboxes'],
-  ['11', 'Network control plane', 'Chapter 5', 'Available', 'Current decks: graph models, link-state/Dijkstra, distance-vector/Bellman-Ford, convergence, and link changes. OSPF, BGP, and later protocols await lecture decks.'],
-  ['12-13', 'Link layer', 'Chapter 6', 'Provisional', 'Error detection, CRC, multiple access, MAC, ARP, Ethernet, switching, and VLANs'],
-  ['14', 'Wireless and mobility', 'Chapter 7', 'Provisional', 'Wireless access, mobility concepts, and protocol behavior'],
+  ['11', 'Network control plane', 'Chapter 5', 'Available', 'Link-state and distance-vector algorithms, OSPF areas, BGP policy and SDN.'],
+  ['12-13', 'Link layer and LANs', 'Chapter 6', 'Available', 'Frame checks, shared channels, ARP, Ethernet, VLANs, MPLS, data centers and a web request.'],
+  ['14', 'Wireless and mobility', 'Chapter 7', 'Available', 'Current deck: radio fundamentals and Wi-Fi first, followed by cellular access, scheduling, handover and other wireless links.'],
   ['15', 'Security and review', 'Chapter 8', 'Provisional', 'Security across the stack and cumulative final preparation'],
 ]
 

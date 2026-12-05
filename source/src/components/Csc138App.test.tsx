@@ -1,6 +1,12 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Csc138App from './Csc138App'
+import type { Csc138ChapterId } from '../types'
+
+async function openPractice(chapter: Csc138ChapterId) {
+  render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter }}/>)
+  await screen.findByRole('tab', { name: 'Interactive labs' })
+}
 
 beforeEach(() => {
   localStorage.clear()
@@ -54,8 +60,8 @@ describe('CSC 138 Chapter 2', () => {
     expect(screen.getByText(/serverSocket\.listen\(1\)/)).toBeInTheDocument()
   })
 
-  it('renders chapter-specific practice activities', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter2' }}/>)
+  it('renders chapter-specific practice activities', async () => {
+    await openPractice('chapter2')
     expect(screen.getByRole('heading', { name: 'Transport requirement match' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Non-persistent HTTP exchange' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Web cache impact' })).toBeInTheDocument()
@@ -69,8 +75,8 @@ describe('CSC 138 Chapter 2', () => {
     expect(screen.getByText('0/10')).toBeInTheDocument()
   })
 
-  it('validates the P2P calculator and accepts tied bottlenecks', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter2' }}/>)
+  it('validates the P2P calculator and accepts tied bottlenecks', async () => {
+    await openPractice('chapter2')
     const lab = within(screen.getByRole('region', { name: 'Compare file distribution time' }))
     const bottleneck = lab.getByLabelText(/Which term currently limits/)
     const complete = lab.getByRole('button', { name: 'Mark activity complete' })
@@ -90,8 +96,8 @@ describe('CSC 138 Chapter 2', () => {
     expect(lab.getAllByText('Check inputs')).toHaveLength(2)
   })
 
-  it('requires every BitTorrent strategy to be matched before completion', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter2' }}/>)
+  it('requires every BitTorrent strategy to be matched before completion', async () => {
+    await openPractice('chapter2')
     const lab = within(screen.getByRole('region', { name: 'Operate a BitTorrent swarm' }))
     const matches = [
       ['Tracker', 'Helps a new participant discover peers'],
@@ -107,8 +113,8 @@ describe('CSC 138 Chapter 2', () => {
     expect(lab.getByText(/Swarm strategy matched/)).toBeInTheDocument()
   })
 
-  it('requires every socket API call to be matched before completion', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter2' }}/>)
+  it('requires every socket API call to be matched before completion', async () => {
+    await openPractice('chapter2')
     const lab = within(screen.getByRole('region', { name: 'Read the socket API' }))
     const matches = [
       ['socket(AF_INET, SOCK_DGRAM)', 'Create an IPv4 UDP socket'],
@@ -175,14 +181,14 @@ describe('CSC 138 Chapter 4', () => {
     expect(window.location.hash).toBe('#/student/csc138/practice/chapter4')
   })
 
-  it('offers Chapter 4 reference and a quiz distinct from the existing chapters', () => {
+  it('offers Chapter 4 reference and a quiz distinct from the existing chapters', async () => {
     render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'reference', chapter: 'chapter4' }}/>)
     expect(screen.getByText('DHCP EXCHANGE')).toBeInTheDocument()
     expect(screen.getByText('THE SERVICE AND ROUTER')).toBeInTheDocument()
     expect(screen.getByText('Chapter4-Data Plane-Overview-Router.pdf')).toBeInTheDocument()
     expect(screen.getByText('Chapter4-Data Plane-IP.pdf')).toBeInTheDocument()
     cleanup()
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter4' }}/>)
+    await openPractice('chapter4')
     expect(screen.getByRole('heading', { name: 'Find a CIDR network' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Schedule an output queue' })).toBeInTheDocument()
     expect(screen.getByText('0/15')).toBeInTheDocument()
@@ -190,8 +196,8 @@ describe('CSC 138 Chapter 4', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(168)
   })
 
-  it('requires a correct CIDR answer before completing the lab', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter4' }}/>)
+  it('requires a correct CIDR answer before completing the lab', async () => {
+    await openPractice('chapter4')
     const lab = within(screen.getByRole('region', { name: 'Find a CIDR network' }))
     const complete = lab.getByRole('button', { name: 'Mark activity complete' })
     expect(complete).toBeDisabled()
@@ -202,8 +208,8 @@ describe('CSC 138 Chapter 4', () => {
     expect(lab.getByRole('button', { name: 'Activity complete' })).toBeInTheDocument()
   })
 
-  it('traces the DHCP exchange and requires correct message ordering', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter4' }}/>)
+  it('traces the DHCP exchange and requires correct message ordering', async () => {
+    await openPractice('chapter4')
     const lab = within(screen.getByRole('region', { name: 'Build a DHCP exchange' }))
     const complete = lab.getByRole('button', { name: 'Mark activity complete' })
     for (const message of ['Discover', 'Request', 'Offer', 'ACK']) fireEvent.click(lab.getByRole('button', { name: message }))
@@ -215,8 +221,8 @@ describe('CSC 138 Chapter 4', () => {
     expect(complete).toBeEnabled()
   })
 
-  it('changes the winning route as the destination crosses a /23 boundary', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter4' }}/>)
+  it('changes the winning route as the destination crosses a /23 boundary', async () => {
+    await openPractice('chapter4')
     const lab = within(screen.getByRole('region', { name: 'Choose the longest matching prefix' }))
     fireEvent.change(lab.getByLabelText('Winning advertisement'), { target: { value: 'ISP B' } })
     expect(lab.getByRole('button', { name: 'Mark activity complete' })).toBeEnabled()
@@ -229,8 +235,8 @@ describe('CSC 138 Chapter 4', () => {
     expect(lab.getByRole('button', { name: 'Mark activity complete' })).toBeDisabled()
   })
 
-  it('checks different departure orders under FCFS and strict priority', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter4' }}/>)
+  it('checks different departure orders under FCFS and strict priority', async () => {
+    await openPractice('chapter4')
     const lab = within(screen.getByRole('region', { name: 'Schedule an output queue' }))
     const complete = lab.getByRole('button', { name: 'Mark activity complete' })
     fireEvent.change(lab.getByLabelText(/Departure order/), { target: { value: '1 2 3' } })
@@ -261,8 +267,8 @@ describe('CSC 138 Chapter 3', () => {
     expect(window.location.hash).toBe('#/student/csc138/practice/chapter3')
   })
 
-  it('renders all Chapter 3 corrective labs and validates the checksum exercise', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter3' }}/>)
+  it('renders all Chapter 3 corrective labs and validates the checksum exercise', async () => {
+    await openPractice('chapter3')
     expect(screen.getByRole('heading', { name: 'Demultiplex transport traffic' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Solve UDP word problems' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Match RDT problems to mechanisms' })).toBeInTheDocument()
@@ -282,8 +288,8 @@ describe('CSC 138 Chapter 3', () => {
     expect(lab.getByText(/The UDP length is 12 bytes/)).toBeInTheDocument()
   })
 
-  it('supports the complete lecture stop-and-wait calculation', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter3' }}/>)
+  it('supports the complete lecture stop-and-wait calculation', async () => {
+    await openPractice('chapter3')
     const lab = within(screen.getByRole('region', { name: 'Solve the lecture stop-and-wait problem' }))
     fireEvent.change(lab.getByLabelText(/Transmission time L\/R/), { target: { value: '8' } })
     fireEvent.change(lab.getByLabelText(/Round-trip time/), { target: { value: '30' } })
@@ -294,8 +300,8 @@ describe('CSC 138 Chapter 3', () => {
     expect(lab.getByText(/L\/R is 8.000 microseconds/)).toBeInTheDocument()
   })
 
-  it('renders the expanded Chapter 3 quiz', () => {
-    render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter3' }}/>)
+  it('renders the expanded Chapter 3 quiz', async () => {
+    await openPractice('chapter3')
     fireEvent.click(screen.getByRole('tab', { name: 'Chapter quiz' }))
     expect(screen.getByText(/36 questions covering the chapter/)).toBeInTheDocument()
     expect(screen.getAllByRole('radio')).toHaveLength(144)

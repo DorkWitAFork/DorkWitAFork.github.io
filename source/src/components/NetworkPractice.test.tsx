@@ -47,7 +47,7 @@ describe('network calculation workshops', () => {
     expect(apply).toBeDisabled()
   })
 
-  it('routes Chapter 5 through lessons, references, and its own quiz', () => {
+  it('routes Chapter 5 through lessons, references, and its own quiz', async () => {
     window.scrollTo = vi.fn()
     const app = render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'chapter5' }}/>)
     expect(screen.getByRole('complementary', { name: 'Chapter 5 lessons' })).toBeInTheDocument()
@@ -57,9 +57,9 @@ describe('network calculation workshops', () => {
     expect(window.location.hash).toBe('#/student/csc138/practice/chapter5')
     app.unmount()
     const practice = render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'practice', chapter: 'chapter5' }}/>)
-    expect(screen.getByText('0/9')).toBeInTheDocument()
+    expect(await screen.findByText('0/12')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: 'Chapter quiz' }))
-    expect(screen.getAllByRole('radio')).toHaveLength(72)
+    expect(screen.getAllByRole('radio')).toHaveLength(120)
     practice.unmount()
     render(<Csc138App route={{ section: 'course', course: 'csc138', view: 'reference', chapter: 'chapter5' }}/>)
     expect(screen.getByRole('heading', { name: 'Local cost + advertised cost' })).toBeInTheDocument()
