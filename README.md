@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-`/#/student` lists the courses. CSC 138 has chapters 1 through 7, interactive labs, chapter quizzes and midterm practice. Open `/#/student/csc138/final` for mixed exam practice on Chapters 5–7. The CSC 139 and CSC 179 cards say “Coming Soon”. Existing CSC 139 bookmarks still work. The portfolio also has `/#/teacher` and `/#/hiring` views.
+`/#/student` lists the courses. CSC 138 has chapters 1 through 7, interactive labs, chapter quizzes and midterm practice. Open `/#/student/csc138/final` for the 12-page final study guide companion, worked problems and a practice exam on Chapters 3–7. The CSC 139 and CSC 179 cards say “Coming Soon”. Existing CSC 139 bookmarks still work. The portfolio also has `/#/teacher` and `/#/hiring` views.
 
 ## Verification
 
