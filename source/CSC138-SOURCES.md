@@ -7,7 +7,21 @@ lessons finish the supplied data-plane material, giving 19 lessons, 15 activitie
 and 42 quiz questions. Chapter 5 retains the nine original routing-algorithm lessons and
 adds five on routing protocols and SDN. Chapter 6 covers both supplied decks. Chapter 7
 starts with radio and Wi-Fi, followed by the remaining topics in the current wireless deck.
-`#/student/csc138/final` mixes the three chapters in fresh scenarios and two written problems.
+`#/student/csc138/final` follows the final study guide below. The earlier mixed Chapters 5–7 quiz and two written problems are available under **Extra practice**.
+
+## Final exam study guide
+
+Primary source: **Bang Tran, CSC/CPE 138, Fall 2026, `Final Exam Study Guide/CSC138_Final_Study_Guide.pdf`**. Page numbers below refer to the uploaded 12-page PDF. The companion explains the guide examples in original prose and tables. Problem codes identify new exercises for the same skills, not a separate instructor answer key.
+
+| Guide pages | Skills | Practice references |
+| --- | --- | --- |
+| 1 | TCP congestion versus flow control, loss traces and Reno recovery | TCP-1 |
+| 2–4 | IPv4 capacity, alignment and longest prefix; two-way NAT/PAT; IPv6 notation, headers and tunneling | SUB-1/2, NAT-1/2, IP6-1/2 |
+| 5–7 | SDN priority and table miss; Dijkstra, next hops and ECMP; synchronous Bellman-Ford updates | SDN-1/2, LS-1/2, DV-1/2 |
+| 8–10 | Parity, checksum and CRC; finite, observed and Poisson ALOHA; TDMA/FDMA, polling and switch learning | CRC-1, ALO-1/2, MAC-1/2, LAN-1 |
+| 11–12 | Wavelength, power, path loss, sensitivity margin and Shannon capacity; multipath delay spread, phase and symbol overlap | RAD-1, LOSS-1/2, MP-1/2 |
+
+The **Practice final** interleaves two original questions per guide page. Scores and worksheet answers are for the current visit only and do not update chapter records. Use the resource-grid, scheduling and handover questions in Extra practice for broader wireless review.
 
 | Source | Lessons / practice |
 | --- | --- |
@@ -53,6 +67,6 @@ the checked step. DV uses an immutable previous-round snapshot for all routers.
 The shared six-node topology allows comparison of both algorithms' results.
 
 Saved completion IDs remain valid. Attempted quizzes keep their original best-score
-denominator. New chapters start with the current question count; the mixed review
+denominator. New chapters start with the current question count; final review
 does not write a result to any chapter's quiz record.
 All new routes also work through the legacy `/csc138/` redirect.

@@ -69,7 +69,7 @@ function Dashboard({ progress, navigate }: { progress: Csc138Progress; navigate:
 function Roadmap({ navigate }: { navigate: Navigate }) {
   return <div className="page roadmap-page">
     <header className="page-heading"><div><span className="kicker">15-week field map</span><h1>From applications<br/>down to the wire.</h1></div><p>Follow the protocol stack through the current wireless and mobile networking slides. Use each module’s reference page to find the lecture and supporting textbook sections.</p></header>
-    <div className="roadmap-notice"><strong>Final practice</strong><span>After studying routing, LANs and wireless access, try the <a href="#/student/csc138/final">mixed Chapters 5–7 review</a>.</span></div>
+    <div className="roadmap-notice"><strong>Final practice</strong><span>Use the <a href="#/student/csc138/final">final exam study guide</a> for worked problems from TCP congestion control through radio multipath (Chapters 3–7).</span></div>
     <section className="timeline">{semesterWeeks.map(([week, title, chapter, status, detail], index) => {
       const route = csc138ChapterList.find(item => chapter === `Chapter ${item.number}`)?.id
       return <article key={week} className={status === 'Available' ? 'available' : ''}><div className="timeline-marker"><span>{String(index + 1).padStart(2, '0')}</span></div><div className="week"><small>WEEK</small><strong>{week}</strong></div><div className="timeline-copy"><div><span>{chapter}</span><i>{status}</i></div><h2>{title}</h2><p>{detail}</p>{route && <button className="text-link" onClick={() => navigate(route)}>Open module <Icon name="arrow" size={16}/></button>}</div></article>

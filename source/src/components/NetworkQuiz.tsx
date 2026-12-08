@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { QuizQuestion } from '../types'
 import { MathText } from './MathText'
 
@@ -7,9 +7,10 @@ export function NetworkQuiz({ questions, label, title, instructions, recordScore
 }) {
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [submitted, setSubmitted] = useState(false)
+  const titleId = useId()
   const score = questions.filter(question => answers[question.id] === question.answer).length
-  return <section className="quiz-panel" aria-labelledby="quiz-title">
-    <div className="quiz-intro"><span>{label}</span><h2 id="quiz-title">{title}</h2><p>{instructions}</p></div>
+  return <section className="quiz-panel" aria-labelledby={titleId}>
+    <div className="quiz-intro"><span>{label}</span><h2 id={titleId}>{title}</h2><p>{instructions}</p></div>
     {questions.map((question, index) => <fieldset className="question-card" key={question.id} disabled={submitted}>
       <legend><span>{String(index + 1).padStart(2, '0')}</span><MathText>{question.prompt}</MathText></legend>
       <div className="answer-list">{question.choices.map((choice, i) => {

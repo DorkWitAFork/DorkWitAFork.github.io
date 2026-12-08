@@ -1,10 +1,17 @@
 import { useState } from 'react'
-import type { NetworkWorksheet as Worksheet } from '../data/networkWorksheets'
+import type { NetworkWorksheet as Worksheet, WorksheetField } from '../data/networkWorksheets'
 import { answerMatches } from '../lib/routingAlgorithms'
 import { MathText } from './MathText'
 import './networkPractice.css'
 
 export type NetworkPracticeProps = { completedActivities: string[]; completeActivity: (id: string) => void }
+
+function matchesField(value: string, field: WorksheetField) {
+  if (field.tolerance === undefined) return answerMatches(value, field.answers)
+  const decimal = value.trim().replace(/^−/, '-')
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(decimal)) return false
+  return Math.abs(Number(decimal) - Number(field.answers[0])) <= field.tolerance
+}
 
 export function NetworkWorkshopIndex({ items }: { items: Array<{ id: string; title: string }> }) {
   return <nav className="lab-panel network-workshop-index" aria-label="Activity index"><label>Jump to an activity<select defaultValue="" onChange={event => {
@@ -20,7 +27,7 @@ export function NetworkWorksheet({ worksheet, completed = false, onComplete, onS
   const [checked, setChecked] = useState(false)
   const [showHints, setShowHints] = useState(false)
   const [showSolution, setShowSolution] = useState(false)
-  const matches = worksheet.fields.map((field, index) => answerMatches(answers[index] ?? '', field.answers))
+  const matches = worksheet.fields.map((field, index) => matchesField(answers[index] ?? '', field))
   const solved = checked && matches.every(Boolean)
   const check = () => { setChecked(true); onSolved?.(matches.every(Boolean)) }
   return <section id={worksheet.id} className="lab-panel network-worksheet" aria-labelledby={`${worksheet.id}-title`}>

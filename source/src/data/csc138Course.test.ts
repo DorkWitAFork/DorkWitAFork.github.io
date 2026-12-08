@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { csc138ChapterList, csc138Chapters } from './csc138Course'
-import { finalReviewQuestions } from './csc138FinalReview'
+import { finalReviewQuestions, practiceFinalQuestions } from './csc138FinalReview'
 
 describe('CSC 138 chapter registry', () => {
   it('registers the available modules in course order', () => {
@@ -31,7 +31,7 @@ describe('CSC 138 chapter registry', () => {
 
   it('uses unique IDs across chapters and valid quiz answers', () => {
     const lessonIds = csc138ChapterList.flatMap(chapter => chapter.lessons.map(lesson => lesson.id))
-    const questions = [...csc138ChapterList.flatMap(chapter => chapter.quizQuestions), ...finalReviewQuestions]
+    const questions = [...csc138ChapterList.flatMap(chapter => chapter.quizQuestions), ...finalReviewQuestions, ...practiceFinalQuestions]
     const questionIds = questions.map(question => question.id)
     const activityIds = csc138ChapterList.flatMap(chapter => chapter.activityIds)
     expect(new Set(lessonIds).size).toBe(lessonIds.length)

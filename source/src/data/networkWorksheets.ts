@@ -1,4 +1,4 @@
-export type WorksheetField = { label: string; answers: string[]; explanation: string; hint: string }
+export type WorksheetField = { label: string; answers: string[]; explanation: string; hint: string; tolerance?: number }
 export type NetworkWorksheet = { id: string; title: string; prompt: string; fields: WorksheetField[] }
 
 export const chapter4Worksheets: NetworkWorksheet[] = [

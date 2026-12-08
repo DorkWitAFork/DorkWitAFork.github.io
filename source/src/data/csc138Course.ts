@@ -99,7 +99,7 @@ export const csc138Chapters: Record<Csc138ChapterId, Csc138Chapter> = {
   },
   chapter6: {
     id: 'chapter6', number: '6', title: 'Link Layer and LANs',
-    summary: 'Check frames for errors, predict who can transmit on a shared channel, and trace a web request across Ethernet, VLANs and routers.',
+    summary: 'Print a page on the lab network, then open a website outside it. Follow the frames your laptop sends, see how devices share a link, and learn what happens when bits arrive damaged.',
     lessons: chapter6Lessons, quizQuestions: chapter6QuizQuestions, glossary: chapter6Glossary, activityIds: chapter6Worksheets.map(item => item.id),
     sources: [
       [lanDeck, 'Slides 4–55: frame delivery, parity/checksum/CRC, channel sharing, ALOHA and CSMA timelines, MACs and ARP.'],
@@ -107,11 +107,12 @@ export const csc138Chapters: Record<Csc138ChapterId, Csc138Chapter> = {
       ['Chapter 6 -Computer Networking, EBook, Global Edition.pdf', '§§6.1–6.7, printed pp. 480–547. §§6.4.2–6.4.3 explain Ethernet frame fields and switch learning assumed in the VLAN deck.'],
     ],
     referenceNotes: [
-      ['Error checks', 'Even parity: choose a check bit so the ones count is even. CRC: append r zeros for a degree-r generator, divide by XOR, append the r-bit remainder to the original data. Divide the received codeword without padding.'],
-      ['Channel access', 'Slotted ALOHA with N independent backlogged senders: exactly one success has probability Np(1−p)^(N−1). Pure ALOHA has a vulnerable interval of two frame times. Ethernet backoff time = K × 512 / link rate (seconds for bit/s).'],
-      ['Local delivery', 'ARP: next-hop IPv4 → local MAC. Switch: (VLAN, MAC) → port. IP router: destination prefix → next hop. Rebuild the link frame at each router.'],
-      ['Tags and labels', 'An 802.1Q trunk preserves broadcast domains with a 4-byte tag. An MPLS transit router swaps the incoming label using a local table. Neither operation replaces the ultimate IP address.'],
-      ['Cold web request', 'With an off-link DNS server and new TCP connection: DHCP configures; ARP resolves the gateway; DNS finds the web server; TCP connects; HTTP requests the object. State any cached information first.'],
+      ['Which MAC goes on the data frame?', 'Same-subnet printer: use the printer’s MAC. Off-subnet web server: use the gateway’s LAN MAC, but keep the server’s IP on the packet inside. For IPv4, look up the local next hop with ARP if its MAC is not cached.'],
+      ['What does the switch learn?', 'Read the source MAC to learn a port. Read the destination MAC to choose a port. If that destination is unknown, copy the frame to the other eligible ports in the same VLAN.'],
+      ['Checking bits', 'For even parity, count the ones, including the check bit. For a CRC with degree r, the sender appends r zeros before XOR division, then attaches the r-bit remainder to the original data. The receiver divides the word as received. Zero means no error was detected.'],
+      ['Sharing a channel', 'A slotted ALOHA slot succeeds when exactly one ready station sends. With N independent stations and send probability p, that chance is Np(1−p)^(N−1). For pure ALOHA, check for starts within one frame time on either side. For shared Ethernet, K backoff slots last K × 512 ÷ link rate seconds when the rate is in bit/s.'],
+      ['VLAN tag or MPLS label?', 'A 4-byte 802.1Q tag tells the next switch which LAN a frame belongs to. An MPLS label tells a provider router which forwarding entry to use. Read that entry for the next label and output; keep the original IP destination.'],
+      ['Before a webpage loads', 'For a new wired IPv4 client with an off-subnet resolver and server: DHCP supplies settings; ARP finds the gateway’s MAC; DNS returns the server’s IP; TCP opens the connection; HTTP requests the page. On a return visit, ask which answers the client already has.'],
     ],
   },
   chapter7: {
