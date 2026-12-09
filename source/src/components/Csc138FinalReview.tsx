@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { finalStudyTopics, type FinalStudyTopic } from '../data/csc138FinalGuide'
 import { finalReviewQuestions, practiceFinalQuestions } from '../data/csc138FinalReview'
+import { takeHomeCases } from '../data/csc138TakeHome'
 import { NetworkQuiz } from './NetworkQuiz'
 import { NetworkWorksheet } from './NetworkWorksheet'
 import { RoutingGraphVisual } from './RoutingGraphVisual'
@@ -17,7 +18,7 @@ function ReviewPanel({ active, id, children }: { active: boolean; id?: string; c
 function TopicNotes({ topic }: { topic: FinalStudyTopic }) {
   const { example } = topic
   return <article className="lab-panel final-notes" aria-label={`Guide page ${topic.page}: ${topic.title}`}>
-    <header><span className="kicker">Guide p. {topic.page} · {topic.chapters.length > 1 ? 'Chapters' : 'Chapter'} {topic.chapters.join('–')}</span><h2>{topic.title}</h2><p>{topic.overview}</p></header>
+    <header><span className="kicker">Guide p. {topic.page} · Review slides {topic.reviewSlides} · {topic.chapters.length > 1 ? 'Chapters' : 'Chapter'} {topic.chapters.join('–')}</span><h2>{topic.title}</h2><p>{topic.overview}</p></header>
     <p className="final-model">{topic.model}</p>
     <h3>How to solve it</h3><ol>{topic.method.map(step => <li key={step}><MathText>{step}</MathText></li>)}</ol>
     <h3>Work the guide example</h3><p>{example.prompt}</p>
@@ -31,28 +32,42 @@ function TopicNotes({ topic }: { topic: FinalStudyTopic }) {
   </article>
 }
 
-function StudyGuide() {
+function ReviewReader({ label, unit, items }: { label: string; unit: 'topic' | 'case'; items: { title: string; content: ReactNode }[] }) {
   const [index, setIndex] = useState(0)
   return <div className="labs-stack final-guide-reader">
-    <nav className="lab-panel network-workshop-index" aria-label="Study guide topics">
-      <label>Choose a guide page<select value={index} onChange={event => setIndex(Number(event.target.value))}>
-        {finalStudyTopics.map((topic, i) => <option key={topic.page} value={i}>p. {topic.page} · {topic.title}</option>)}
+    <nav className="lab-panel network-workshop-index" aria-label={unit === 'topic' ? 'Study guide topics' : 'Take-home cases'}>
+      <label>{label}<select value={index} onChange={event => setIndex(Number(event.target.value))}>
+        {items.map((item, i) => <option key={item.title} value={i}>{item.title}</option>)}
       </select></label>
-      <div className="button-row"><button className="button button-small button-ghost" disabled={index === 0} onClick={() => setIndex(index - 1)}>Previous topic</button><button className="button button-small button-ghost" disabled={index === finalStudyTopics.length - 1} onClick={() => setIndex(index + 1)}>Next topic</button></div>
-      <p role="status" className="lab-note">Page {index + 1} of {finalStudyTopics.length}: {finalStudyTopics[index].title}</p>
+      <div className="button-row"><button className="button button-small button-ghost" disabled={index === 0} onClick={() => setIndex(index - 1)}>Previous {unit}</button><button className="button button-small button-ghost" disabled={index === items.length - 1} onClick={() => setIndex(index + 1)}>Next {unit}</button></div>
+      <p role="status" className="lab-note">{unit === 'topic' ? 'Topic' : 'Case'} {index + 1} of {items.length}: {items[index].title}</p>
     </nav>
-    {finalStudyTopics.map((topic, i) => <ReviewPanel key={topic.page} active={i === index}>
+    {items.map((item, i) => <ReviewPanel key={item.title} active={i === index}>{item.content}</ReviewPanel>)}
+  </div>
+}
+
+function StudyGuide() {
+  return <ReviewReader label="Choose a guide page" unit="topic" items={finalStudyTopics.map(topic => ({
+    title: `p. ${topic.page} · ${topic.title}`, content: <>
       <TopicNotes topic={topic}/>
-      <h3 className="final-drill-heading">Try it yourself</h3>
+      <h3 className="final-drill-heading">Guide practice variants</h3>
       <p className="lab-note">Use the units in each label. For numerical answers, enter the number without units or thousands separators.</p>
       {topic.drills.map(worksheet => <NetworkWorksheet key={worksheet.id} worksheet={worksheet}/>)}
-    </ReviewPanel>)}
-  </div>
+    </>,
+  }))}/>
+}
+
+function TakeHomePractice() {
+  return <ReviewReader label="Choose a take-home case" unit="case" items={takeHomeCases.map(item => ({
+    title: `Slides ${item.slides} · ${item.title}`, content: <NetworkWorksheet worksheet={item} label={`REVIEW SLIDES ${item.slides}`}>
+      {item.graphSource && <RoutingGraphVisual source={item.graphSource}/>}
+    </NetworkWorksheet>,
+  }))}/>
 }
 
 function ExtraPractice() {
   return <>
-    <NetworkQuiz questions={finalReviewQuestions} label="EXTRA CHAPTER PRACTICE" title="Routing, links and wireless" instructions="The earlier 12-question set draws more broadly from Chapters 5–7, including cellular scheduling and handover. Use Study guide and Practice final for the topics in the final PDF."/>
+    <NetworkQuiz questions={finalReviewQuestions} label="EXTRA CHAPTER PRACTICE" title="Routing, links and wireless" instructions="The earlier 12-question set draws more broadly from Chapters 5–7, including cellular scheduling and handover."/>
     <section className="labs-stack" aria-label="Written final practice">
       <article className="lab-panel"><h2>Written problem: trace one upload</h2><p>H is associated with AP A on VLAN 6 and has a valid IPv4 lease. Its ARP cache is empty. DNS has already returned an off-subnet server address. Draw the first wireless data frame carrying a TCP SYN, the bridged Ethernet frame at the gateway G, and the routing decision inside the AS. Assume no NAT and ordinary three-address infrastructure Wi-Fi. Which addresses name the same endpoints throughout?</p>
         <details><summary>Check your trace</summary><ol><li>H first resolves G’s local IP by ARP within VLAN 6. DNS supplied the server IP, not G’s MAC.</li><li>On the SYN-bearing radio frame, receiver = A, transmitter = H, address 3 = G. On the bridged Ethernet frame the MAC pair is H→G.</li><li>G uses its forwarding entry for the external server prefix. BGP supplied reachability; the internal route resolves the selected next hop to an output.</li><li>A router creates a new link frame on its output. The inner IPv4 source H and server destination persist across these hops.</li></ol></details>
@@ -64,16 +79,19 @@ function ExtraPractice() {
   </>
 }
 
-const views = ['Study guide', 'Practice final', 'Extra practice'] as const
+const views = [
+  ['Study guide', <StudyGuide/>],
+  ['Take-home practice', <TakeHomePractice/>],
+  ['Practice final', <NetworkQuiz questions={practiceFinalQuestions} label="CHAPTERS 3–7" title="Practice final: Chapters 3–7" instructions={`${practiceFinalQuestions.length} questions: two per guide page, then one for each of the six take-home cases. Use scratch paper for the calculations. Submit all answers to see your score, the reasoning and the guide page or review slides to revisit. Your chapter quiz records are separate.`}/>],
+  ['Extra practice', <ExtraPractice/>],
+] as const
 
 export default function Csc138FinalReview() {
-  const [view, setView] = useState<typeof views[number]>('Study guide')
+  const [view, setView] = useState(0)
   return <div className="page practice-page final-review-page">
-    <header className="page-heading"><div><span className="kicker">CSC 138 · Chapters 3–7</span><h1>Final exam review</h1></div><p>Pick a guide page, work its example on paper, then try a new problem. You can switch sections during your practice final and keep your answers. Leaving or reloading the page starts a fresh attempt.</p></header>
-    <div className="midterm-source-note"><strong>Course source</strong><span>Bang Tran’s <b>CSC138_Final_Study_Guide.pdf</b> (Fall 2026), pp. 1–12. Chapter 3 starts at congestion control; Chapter 7 covers the introduction and radio physical layer. The exercises below are original practice variants labeled with the guide’s problem codes.</span></div>
-    <div role="group" aria-label="Final review sections" className="chapter-switch final-view-switch">{views.map((name, i) => <button type="button" key={name} className={view === name ? 'active' : ''} aria-pressed={view === name} aria-controls={`final-panel-${i}`} onClick={() => setView(name)}>{name}</button>)}</div>
-    <ReviewPanel id="final-panel-0" active={view === 'Study guide'}><StudyGuide/></ReviewPanel>
-    <ReviewPanel id="final-panel-1" active={view === 'Practice final'}><NetworkQuiz questions={practiceFinalQuestions} label="GUIDE-ALIGNED PRACTICE" title="Practice final: Chapters 3–7" instructions={`${practiceFinalQuestions.length} original exam-style questions cover all 12 guide topics. Use scratch paper for the traces and calculations. Submit all answers to see your score, reasoning and the page to revisit. Your chapter quiz records are separate.`}/></ReviewPanel>
-    <ReviewPanel id="final-panel-2" active={view === 'Extra practice'}><ExtraPractice/></ReviewPanel>
+    <header className="page-heading"><div><span className="kicker">CSC 138 · Chapters 3–7</span><h1>Final exam review</h1></div><p>Work a guide example, try the six take-home cases from class, or start the scored practice final. You can switch sections and keep your answers. Leaving or reloading this page starts a fresh attempt.</p></header>
+    <div className="midterm-source-note"><strong>Course sources</strong><span>Bang Tran, Fall 2026. <b>CSC138_Final_Study_Guide.pdf</b> has 12 topic pages, from TCP congestion control to radio multipath. The guide drills use new examples. <b>CSC138_Final_Review.pdf</b> has 57 slides with 14 in-class problems. Take-home practice uses the six cases on slides 46–57 with their original numbers.</span></div>
+    <div role="group" aria-label="Final review sections" className="chapter-switch final-view-switch">{views.map(([name], i) => <button type="button" key={name} className={view === i ? 'active' : ''} aria-pressed={view === i} aria-controls={`final-panel-${i}`} onClick={() => setView(i)}>{name}</button>)}</div>
+    {views.map(([name, content], i) => <ReviewPanel key={name} id={`final-panel-${i}`} active={view === i}>{content}</ReviewPanel>)}
   </div>
 }

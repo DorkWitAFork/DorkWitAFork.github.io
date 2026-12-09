@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { NetworkWorksheet as Worksheet, WorksheetField } from '../data/networkWorksheets'
 import { answerMatches } from '../lib/answerMatches'
 import { MathText } from './MathText'
@@ -22,7 +22,7 @@ export function NetworkWorkshopIndex({ items }: { items: Array<{ id: string; tit
   }}><option value="" disabled>Choose a practice topic</option>{items.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label><p className="lab-note">Work through a topic, check your answers, and mark it complete. Use hints or worked solutions whenever you need them.</p></nav>
 }
 
-export function NetworkWorksheet({ worksheet, completed = false, onComplete, onSolved }: { worksheet: Worksheet; completed?: boolean; onComplete?: () => void; onSolved?: (solved: boolean) => void }) {
+export function NetworkWorksheet({ worksheet, label = 'WORKSHOP', children, completed = false, onComplete, onSolved }: { worksheet: Worksheet; label?: string; children?: ReactNode; completed?: boolean; onComplete?: () => void; onSolved?: (solved: boolean) => void }) {
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [checked, setChecked] = useState(false)
   const [showHints, setShowHints] = useState(false)
@@ -31,7 +31,8 @@ export function NetworkWorksheet({ worksheet, completed = false, onComplete, onS
   const solved = checked && matches.every(Boolean)
   const check = () => { setChecked(true); onSolved?.(matches.every(Boolean)) }
   return <section id={worksheet.id} className="lab-panel network-worksheet" aria-labelledby={`${worksheet.id}-title`}>
-    <div className="lab-heading"><span className="lab-number">WORKSHOP</span><div><h2 id={`${worksheet.id}-title`}>{worksheet.title}</h2><p><MathText>{worksheet.prompt}</MathText></p></div></div>
+    <div className="lab-heading"><span className="lab-number">{label}</span><div><h2 id={`${worksheet.id}-title`}>{worksheet.title}</h2><p><MathText>{worksheet.prompt}</MathText></p></div></div>
+    {children}
     <form onSubmit={event => { event.preventDefault(); check() }}>
       <div className="network-answer-grid">{worksheet.fields.map((field, index) => {
         const inputId = `${worksheet.id}-answer-${index}`

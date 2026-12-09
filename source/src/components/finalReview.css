@@ -1,4 +1,4 @@
-.final-review-page .final-view-switch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.final-review-page .final-view-switch { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .final-guide-reader { grid-template-columns: minmax(0, 1fr); }
 .final-guide-reader select { max-width: 100%; }
 .final-guide-reader .button-row { margin-top: 12px; }
@@ -19,5 +19,7 @@
 .final-review-page .question-card { overflow-wrap: anywhere; }
 .final-review-page .midterm-source-note span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
+  .final-review-page .final-view-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .final-guide-reader .lab-heading { flex-direction: column; }
+  .final-guide-reader .routing-graph text { font-size: 30px; }
 }

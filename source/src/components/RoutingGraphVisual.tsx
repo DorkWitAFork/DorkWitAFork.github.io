@@ -1,9 +1,11 @@
+import { useId } from 'react'
 import { lectureGraph } from '../lib/routingAlgorithms'
 
 const positions: Record<string, [number, number]> = { u: [55, 160], v: [200, 45], w: [395, 65], x: [200, 280], y: [395, 260], z: [545, 160] }
 
 export function RoutingGraphVisual({ source = 'u' }: { source?: string }) {
-  return <figure className="routing-graph"><svg viewBox="0 0 600 330" role="img" aria-labelledby="routing-graph-title routing-graph-description"><title id="routing-graph-title">Six-router weighted lecture graph</title><desc id="routing-graph-description">Undirected links: {lectureGraph.edges.map(([a, b, cost]) => `${a} to ${b} cost ${cost}`).join('; ')}.</desc>
+  const id = useId()
+  return <figure className="routing-graph"><svg viewBox="0 0 600 330" role="img" aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}><title id={`${id}-title`}>Six-router weighted lecture graph</title><desc id={`${id}-description`}>Undirected links: {lectureGraph.edges.map(([a, b, cost]) => `${a} to ${b} cost ${cost}`).join('; ')}.</desc>
     {lectureGraph.edges.map(([a, b, cost]) => {
       const [x1, y1] = positions[a]; const [x2, y2] = positions[b]
       const x = (x1 + x2) / 2; const y = (y1 + y2) / 2

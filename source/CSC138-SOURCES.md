@@ -7,11 +7,11 @@ lessons finish the supplied data-plane material, giving 19 lessons, 15 activitie
 and 42 quiz questions. Chapter 5 retains the nine original routing-algorithm lessons and
 adds five on routing protocols and SDN. Chapter 6 covers both supplied decks. Chapter 7
 starts with radio and Wi-Fi, followed by the remaining topics in the current wireless deck.
-`#/student/csc138/final` follows the final study guide below. The earlier mixed Chapters 5–7 quiz and two written problems are available under **Extra practice**.
+`#/student/csc138/final` covers both the final study guide and the updated review slides. The earlier mixed Chapters 5–7 quiz and two written problems are available under **Extra practice**.
 
 ## Final exam study guide
 
-Primary source: **Bang Tran, CSC/CPE 138, Fall 2026, `Final Exam Study Guide/CSC138_Final_Study_Guide.pdf`**. Page numbers below refer to the uploaded 12-page PDF. The companion explains the guide examples in original prose and tables. Problem codes identify new exercises for the same skills, not a separate instructor answer key.
+**Bang Tran, CSC/CPE 138, Fall 2026, `Final Exam Study Guide/CSC138_Final_Study_Guide.pdf`**. In **Study guide**, page numbers refer to this 12-page document. The 24 guide drills are original variants. The worked examples also list the matching in-class slides from `CSC138_Final_Review.pdf`.
 
 | Guide pages | Skills | Practice references |
 | --- | --- | --- |
@@ -21,7 +21,22 @@ Primary source: **Bang Tran, CSC/CPE 138, Fall 2026, `Final Exam Study Guide/CSC
 | 8–10 | Parity, checksum and CRC; finite, observed and Poisson ALOHA; TDMA/FDMA, polling and switch learning | CRC-1, ALO-1/2, MAC-1/2, LAN-1 |
 | 11–12 | Wavelength, power, path loss, sensitivity margin and Shannon capacity; multipath delay spread, phase and symbol overlap | RAD-1, LOSS-1/2, MP-1/2 |
 
-The **Practice final** interleaves two original questions per guide page. Scores and worksheet answers are for the current visit only and do not update chapter records. Use the resource-grid, scheduling and handover questions in Extra practice for broader wireless review.
+## Final exam review slides
+
+**Bang Tran, `Final Exam Study Guide/CSC138_Final_Review.pdf` (57 slides)**. Slides 3–44 cover 14 in-class problems: guide page 2 covers both longest-prefix forwarding and subnetting; page 10 covers both channel access and switching. Slide 45 introduces the six take-home cases. **Take-home practice** uses the inputs and assumptions from these slide pairs. A repeated code such as SUB-1 identifies the same skill as a guide drill, but the slide case has its own answers.
+
+| Review slides (prompt / key) | Code | What to check |
+| --- | --- | --- |
+| 46 / 47 | SUB-1 | Allocate 50, 26 and 6 usable addresses inside 198.51.100.128/25; gateways already count. |
+| 48 / 49 | NAT-1 | Reconstruct two TCP mappings from paired captures and trace the reply to public port 52010. |
+| 50 / 51 | LS-1 | Compare v’s route to y before and after removing the bidirectional x–y link. |
+| 52 / 53 | DV-1 | Compare `8 + 2` with `k + 2`; distinguish a tie from a unique next hop. |
+| 54 / 55 | ALO-1 | For three independent senders at p = 1/4, convert successful slots into useful Mb/s and expected frames. |
+| 56 / 57 | MAC-1 | Charge six 20 µs token handoffs; compare three and six active stations against fixed TDMA. |
+
+The **Practice final** has 30 scored questions: two per guide page, followed by one per take-home case. Each explanation cites the relevant guide page or review slides. Quiz scores and worksheets are for the current visit only and do not update chapter records.
+
+## Chapter sources
 
 | Source | Lessons / practice |
 | --- | --- |

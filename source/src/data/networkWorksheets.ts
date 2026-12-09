@@ -1,6 +1,10 @@
 export type WorksheetField = { label: string; answers: string[]; explanation: string; hint: string; tolerance?: number }
 export type NetworkWorksheet = { id: string; title: string; prompt: string; fields: WorksheetField[] }
 
+export const worksheetField = (label: string, answer: string | string[] | number, hint: string, explanation: string, tolerance = 0): WorksheetField =>
+  typeof answer === 'number' ? { label, answers: [String(answer)], hint, explanation, tolerance }
+    : { label, answers: Array.isArray(answer) ? answer : [answer], hint, explanation }
+
 export const chapter4Worksheets: NetworkWorksheet[] = [
   {
     id: 'ch4-vlsm-plan', title: 'Design and audit a subnet plan',
