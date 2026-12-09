@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { answerMatches, dijkstraTrace, distanceVectorRound, initialVectors, lectureGraph, nextHop } from './routingAlgorithms'
+import { dijkstraTrace, distanceVectorRound, initialVectors, lectureGraph, nextHop } from './routingAlgorithms'
+import { answerMatches } from './answerMatches'
 
 describe('routing practice algorithms', () => {
   it('computes lecture shortest distances and keeps next hops distinct from predecessors', () => {

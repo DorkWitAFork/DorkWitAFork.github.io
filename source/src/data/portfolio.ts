@@ -54,16 +54,16 @@ export const portfolioProjects: PortfolioProject[] = [
   {
     id: 'course-labs',
     title: 'Course Labs',
-    focus: 'Turning networking and operating-systems material into usable study tools',
-    kind: 'Bundled study tools / CSC 138 + CSC 139',
-    summary: 'The networking and operating-systems guides I’m building alongside my coursework. They are available to use here on the site.',
+    focus: 'Interactive exercises based on my coursework',
+    kind: 'Study guides / CSC 138 and CSC 179',
+    summary: 'I use these guides to practice networking calculations and software test design.',
     notes: [
-      'For CSC 138, I turn protocol descriptions into packet diagrams, calculations, and interactive exercises. CSC 139 covers the OS side: user space, kernel behavior, and system calls.',
-      'Both guides keep lesson and quiz progress in local storage. There is no account setup; you can open a guide and start studying.',
+      'For CSC 138, I turn protocol descriptions into packet diagrams and routing exercises. For CSC 179, I write practice cases on requirements, coverage and integration testing.',
+      'The networking guide saves completed lessons and quiz scores. The software testing guide saves individual answers so students can resume a practice exam.',
     ],
     tools: ['TypeScript', 'React', 'SVG', 'Local storage'],
     sourceUrl: 'https://github.com/DorkWitAFork/DorkWitAFork.github.io',
     liveUrl: '#/student',
-    liveLabel: 'Choose a Course Lab',
+    liveLabel: 'View study guides',
   },
 ]

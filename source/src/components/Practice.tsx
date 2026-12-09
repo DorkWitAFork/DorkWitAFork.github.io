@@ -95,8 +95,8 @@ function ProtocolSequencer({ complete }: { complete: () => void }) {
 }
 
 const practiceTitles: Record<Csc138ChapterId, string> = {
-  chapter1: 'Learn by moving packets.', chapter2: 'Learn by tracing requests.', chapter3: 'Learn by recovering delivery.',
-  chapter4: 'Learn by following IP.', chapter5: 'Learn by computing routes.', chapter6: 'Link layer and LAN practice', chapter7: 'Wireless and mobility practice',
+  chapter1: 'Network fundamentals practice', chapter2: 'Application layer practice', chapter3: 'Transport layer practice',
+  chapter4: 'IP and forwarding practice', chapter5: 'Routing practice', chapter6: 'Link layer and LAN practice', chapter7: 'Wireless and mobility practice',
 }
 
 function ChapterLabs({ chapter, completedActivities, completeActivity }: Pick<Props, 'chapter' | 'completedActivities' | 'completeActivity'>) {

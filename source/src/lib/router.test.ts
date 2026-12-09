@@ -30,6 +30,9 @@ describe('site routing', () => {
     expect(routeFromHash('#/student/csc139/chapter2')).toEqual({ section: 'course', course: 'csc139', view: 'chapter2' })
     expect(routeFromHash('#/student/csc139/practice/chapter2')).toEqual({ section: 'course', course: 'csc139', view: 'practice', chapter: 'chapter2' })
     expect(routeFromHash('#/student/csc139/reference/chapter2')).toEqual({ section: 'course', course: 'csc139', view: 'reference', chapter: 'chapter2' })
+    expect(routeFromHash('#/student/csc179/final')).toEqual({ section: 'course', course: 'csc179', view: 'final' })
+    expect(routeFromHash('#/student/csc179')).toEqual({ section: 'course', course: 'csc179', view: 'final' })
+    expect(routeFromHash('#/final')).toEqual({ section: 'course', course: 'csc138', view: 'final' })
   })
 
   it('defaults unknown course views to the dashboard', () => {

@@ -63,8 +63,3 @@ export function nextHop(step: DijkstraStep, source: string, destination: string)
 }
 
 export function displayCost(cost: number) { return Number.isFinite(cost) ? String(cost) : '∞' }
-
-export function answerMatches(value: string, accepted: readonly string[]) {
-  const normalize = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ')
-  return accepted.some(answer => normalize(value) === normalize(answer))
-}
