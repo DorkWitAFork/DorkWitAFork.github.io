@@ -11,11 +11,11 @@ test('cold home stays under 200 KiB of JS and opens the networking guide on dema
     .filter(r => new URL(r.name).pathname.endsWith('.js')).reduce((sum, r) => sum + r.decodedBodySize, 0))
   expect(bytes).toBeGreaterThan(0)
   expect(bytes).toBeLessThan(200 * 1024)
-  await page.getByRole('link', { name: 'Student desk', exact: true }).click()
+  await page.getByRole('link', { name: 'Study guides', exact: true }).click()
   const courses = page.getByRole('region', { name: 'Available courses' })
-  await expect(courses.getByText('Coming Soon')).toHaveCount(2)
-  await expect(courses.getByRole('link')).toHaveCount(1)
-  await courses.getByRole('link').click()
+  await expect(courses.getByText('Coming Soon')).toHaveCount(1)
+  await expect(courses.getByRole('link')).toHaveCount(2)
+  await courses.getByRole('link', { name: /CSC 138/ }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('An Introduction to Computer Networking')
   await page.goBack()
   await expect(courses).toBeVisible()
@@ -52,12 +52,62 @@ test('legacy networking bookmark preserves chapter context and a completed works
   expect(progress[1].completedLessons).toHaveLength(1)
 })
 
+test('CSC 179: answer each format, resume on another topic, grade and start over', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/student')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('My class study guides')
+  const oldProgress = ['csc138-progress-v1', 'csc139-progress-v1'].map(key => [key, JSON.stringify({ version: 1, completedLessons: ['previously-studied'] })])
+  await page.evaluate(items => items.forEach(([key, value]) => localStorage.setItem(key, value)), oldProgress)
+  await expect(page.getByRole('article').filter({ hasText: 'CSC 139' })).toContainText('Prof. Abeer Abdel Khaleq')
+  await page.getByRole('link', { name: /CSC 179.*Open final practice exam/ }).click()
+  await expect(page).toHaveURL('/#/student/csc179/final')
+  await expect(page).toHaveTitle(/CSC 179 Final Practice Exam/)
+  const grade = page.getByRole('button', { name: 'Grade exam', exact: true })
+  await expect(grade).toBeDisabled()
+  await page.getByRole('radio', { name: 'It exchanges information across its boundary' }).check()
+  await page.getByRole('group', { name: /explicitly defined as closed/ }).getByRole('radio', { name: 'False', exact: true }).check()
+  await page.getByRole('group', { name: /configuration snapshot/ }).getByRole('textbox').fill('  StAtIc  ')
+  await page.getByRole('combobox', { name: 'Exam topic', exact: true }).selectOption('integration')
+  const stub = page.getByRole('group', { name: /replacement that is called by the real higher-level module/ })
+  const driver = page.getByRole('group', { name: /in place of an unfinished caller/ })
+  await stub.getByRole('textbox').fill(' TeSt   STUB ')
+  await driver.getByRole('textbox').fill('stub')
+  await page.reload()
+  await expect(page.getByRole('combobox', { name: 'Exam topic', exact: true })).toHaveValue('integration')
+  await expect(stub.getByRole('textbox')).toHaveValue(' TeSt   STUB ')
+  await expect(page.getByText('5 of 150 answered', { exact: true })).toBeVisible()
+  await grade.click()
+  const results = page.getByRole('region', { name: 'Exam results' })
+  await expect(results).toContainText('4 / 150 correct')
+  await expect(results).toContainText('145 unanswered')
+  await expect(stub).toContainText('Correct.')
+  await expect(driver).toContainText('Incorrect. Answer: driver.')
+  await expect(stub.getByRole('textbox')).toBeDisabled()
+  await results.getByRole('button', { name: 'Systems and design thinking: 3/15' }).click()
+  await expect(page.getByRole('group', { name: /A bus tracker/ })).toContainText('Correct.')
+  await page.reload()
+  await expect(results).toBeVisible()
+  await results.getByRole('button', { name: 'Edit answers' }).click()
+  await expect(page.getByRole('radio', { name: 'It exchanges information across its boundary' })).toBeChecked()
+  await grade.click()
+  page.once('dialog', dialog => dialog.dismiss())
+  await results.getByRole('button', { name: 'Start a new attempt' }).click()
+  await expect(results).toBeVisible()
+  page.once('dialog', dialog => dialog.accept())
+  await results.getByRole('button', { name: 'Start a new attempt' }).click()
+  await expect(grade).toBeDisabled()
+  await expect(page.getByText('0 of 150 answered', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'All study guides' }).click()
+  await expect(page).toHaveURL('/#/student')
+  expect(await page.evaluate(keys => keys.map(key => localStorage.getItem(key)), oldProgress.map(([key]) => key))).toEqual(oldProgress.map(([, value]) => value))
+})
+
 test('a missing course chunk offers a way back and can recover on reload', async ({ page }) => {
   const chunk = '**/assets/OsApp-*.js'
   await page.route(chunk, route => route.fulfill({ status: 404, body: '' }))
   await page.goto('/#/student/csc139/dashboard')
   await expect(page.getByRole('alert')).toContainText('Could not load')
-  await expect(page.getByRole('link', { name: 'Return to the student desk' })).toHaveAttribute('href', '#/student')
+  await expect(page.getByRole('link', { name: 'All study guides' })).toHaveAttribute('href', '#/student')
   await page.unroute(chunk)
   await page.getByRole('button', { name: 'Reload the page' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Trust the kernel.')
@@ -185,15 +235,16 @@ for (const width of [320, 390, 768, 1440]) {
   test(`portfolio, course, and midterm routes fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     const routes = [
-      ['/', "Hi! I'm Spencer"], ['/hiring', 'recent projects.'], ['/teacher', 'rebuilt to study from.'], ['/student', 'field guide.'],
+      ['/', "Hi! I'm Spencer"], ['/hiring', 'recent projects.'], ['/teacher', 'Course notes and practice exams'], ['/student', 'My class study guides'],
       ['/student/csc138/chapter3', 'The Transport Layer'], ['/student/csc138/chapter4', 'The Network Layer: Data Plane'],
-      ['/student/csc138/chapter5', 'The Network Layer: Control Plane'], ['/student/csc138/practice/chapter5', 'Learn by computing routes.'],
+      ['/student/csc138/chapter5', 'The Network Layer: Control Plane'], ['/student/csc138/practice/chapter5', 'Routing practice'],
       ['/student/csc138/reference/chapter5', 'source notes.'], ['/student/csc138/midterm', 'Practice the whole path.'],
       ['/student/csc138/chapter6', 'The Link Layer and LANs'], ['/student/csc138/practice/chapter6', 'Link layer and LAN practice'],
       ['/student/csc138/reference/chapter6', 'source notes.'], ['/student/csc138/chapter7', 'Wireless and Mobile Networks'],
       ['/student/csc138/practice/chapter7', 'Wireless and mobility practice'], ['/student/csc138/reference/chapter7', 'source notes.'],
       ['/student/csc138/final', 'Final exam review'],
       ['/student/csc139/dashboard', 'Trust the kernel.'], ['/student/csc139/practice/chapter2', 'Think like the kernel.'],
+      ['/student/csc179/final', 'Final practice exam'],
     ]
     for (const [path, title] of routes) await test.step(path, async () => {
       await page.goto(`/#${path}`)

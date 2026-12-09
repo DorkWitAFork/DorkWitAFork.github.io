@@ -1,6 +1,6 @@
 # DorkWitAFork.github.io
 
-Spencer Le Bleu's portfolio and course guides. Edit the React app in [`source/`](source/). For lesson sources see [CSC 138](source/CSC138-SOURCES.md); for styling see the [notebook theme](source/THEME.md).
+Spencer Le Bleu's portfolio and course guides. Edit the React app in [`source/`](source/). Course sources: [CSC 138](source/CSC138-SOURCES.md) and [CSC 179](source/CSC179-SOURCES.md). The [notebook theme](source/THEME.md) documents the shared styles.
 
 ## Development
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-`/#/student` lists the courses. CSC 138 has chapters 1 through 7, interactive labs, chapter quizzes and midterm practice. Open `/#/student/csc138/final` for the 12-page final study guide companion, worked problems and a practice exam on Chapters 3–7. The CSC 139 and CSC 179 cards say “Coming Soon”. Existing CSC 139 bookmarks still work. The portfolio also has `/#/teacher` and `/#/hiring` views.
+`/#/student` lists the study guides. CSC 138 has chapters 1 through 7, labs, quizzes and a final review at `/#/student/csc138/final`. Open `/#/student/csc179/final` for topic notes and the 150-question software testing practice final. CSC 139 is marked “Coming Soon” for Prof. Abeer Abdel Khaleq’s upcoming class. Existing CSC 139 bookmarks still work. The portfolio also has `/#/teacher` and `/#/hiring` views.
 
 ## Verification
 
@@ -33,7 +33,7 @@ Playwright tests the built artifact using a local Python 3 static server on port
 
 ## Deployment
 
-The [Pages workflow](.github/workflows/deploy-pages.yml) checks pull requests to `main`. On `main` it deploys `source/dist/`. The build includes the `/csc138/` bookmark redirect, `/csc173/`, the standalone final practice quiz and their public stylesheets. Preserve both browser progress keys (`csc138-progress-v1` and `csc139-progress-v1`) when changing routes or lessons.
+The [Pages workflow](.github/workflows/deploy-pages.yml) checks pull requests to `main`. On `main` it deploys `source/dist/`. The build includes the `/csc138/` bookmark redirect, `/csc173/`, the standalone final practice quiz and their public stylesheets. Preserve the independent browser records (`csc138-progress-v1`, `csc139-progress-v1` and `csc179-final-v1`) when changing routes or lessons.
 
 ## Coding tools
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { NetworkWorksheet as Worksheet, WorksheetField } from '../data/networkWorksheets'
-import { answerMatches } from '../lib/routingAlgorithms'
+import { answerMatches } from '../lib/answerMatches'
 import { MathText } from './MathText'
 import './networkPractice.css'
 

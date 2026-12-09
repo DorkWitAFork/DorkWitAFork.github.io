@@ -8,6 +8,7 @@ export type SiteRoute =
   | { section: 'hiring' }
   | { section: 'course'; course: 'csc138'; view: Csc138View; chapter?: Csc138ChapterId }
   | { section: 'course'; course: 'csc139'; view: Csc139View; chapter?: Csc139ChapterId }
+  | { section: 'course'; course: 'csc179'; view: 'final' }
 
 const courseViews: View[] = ['dashboard', 'roadmap', 'chapter1', 'practice', 'reference']
 const csc138Views: Csc138View[] = [...courseViews, ...csc138ChapterIds, 'midterm', 'final']
@@ -25,6 +26,7 @@ export function normalizeRoute(hash: string) {
 export function routeFromHash(hash: string): SiteRoute {
   const normalized = normalizeRoute(hash).replace(/^#\/?/, '')
   const [section, course, requestedView, requestedChapter] = normalized.split('/')
+  if (section === 'student' && course === 'csc179') return { section: 'course', course, view: 'final' }
   if (section === 'student' && course === 'csc138') {
     const view = csc138Views.includes(requestedView as Csc138View) ? requestedView as Csc138View : 'dashboard'
     const chapter = (view === 'practice' || view === 'reference') && csc138ChapterIds.includes(requestedChapter as Csc138ChapterId)

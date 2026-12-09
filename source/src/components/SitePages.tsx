@@ -16,7 +16,7 @@ function PortfolioHeader() {
     <nav aria-label="Portfolio navigation">
       <a href="#/">Home</a>
       <a href="#/hiring">Projects</a>
-      <a href="#/student">Student desk</a>
+      <a href="#/student">Study guides</a>
       <a href="https://github.com/DorkWitAFork" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
   </header>
@@ -27,7 +27,7 @@ function ProjectImplementation({ id }: Pick<PortfolioProject, 'id'>) {
     'keys2fitness': { title: 'Two sides of the same app', rows: [['Coach', 'Clients, workouts, progress, conversations'], ['Client', 'Assigned workouts, exercises, progress, messages']], caption: 'Separate coach and client routes in a shared React Native app.' },
     'rs-mercher': { title: 'Learning from the Grand Exchange', rows: [['Observe', 'Real market prices and changing trading conditions'], ['Learn', 'Record decisions and outcomes; evaluate prediction errors'], ['Evaluate', 'Paper decisions and replay against recorded evidence']], caption: 'A machine learning project in development, with market observation and evaluation kept separate from trade execution.' },
     'poker-app': { title: 'What a session needs to remember', rows: [['Players', 'Player records and lookup'], ['Games', 'Session setup and table history'], ['Participants', 'Buy-ins and cash-outs for each player']], caption: 'Players, games, and participants are stored in SQLite.' },
-    'course-labs': { title: 'Two subjects, one place to study', rows: [['CSC 138', 'Networks, packet diagrams, protocol exercises'], ['CSC 139', 'Operating systems, kernel concepts, practice']], caption: 'Lesson and quiz progress is saved in the browser.' },
+    'course-labs': { title: 'Available study guides', rows: [['CSC 138', 'Networking lessons, packet diagrams and labs'], ['CSC 179', 'Software testing notes and a final practice exam']], caption: 'Each course saves progress in the browser.' },
   }[id]
   return <aside className="hiring-implementation" aria-label={`${notes.title}: implementation notes`}><h3>{notes.title}</h3><dl>{notes.rows.map(([label, detail]) => <div key={label}><dt>{label}</dt><dd>{detail}</dd></div>)}</dl><p>{notes.caption}</p></aside>
 }
@@ -74,10 +74,10 @@ export function PortfolioHome() {
       </section>
 
       <section className="wc-audience" id="audience" aria-labelledby="audience-heading" tabIndex={-1}>
-        <header><h2 id="audience-heading">Hello! Are you a:</h2><span>CHOOSE A SECTION</span></header>
+        <header><h2 id="audience-heading">Hello! Are you a:</h2></header>
         <div className="wc-audience-grid">
           <a className="wc-audience-card wc-audience-student" href="#/student">
-            <div><h3>Student</h3><p>Open course guides, lessons, practice labs, and reference sheets.</p></div><b>Visit the student desk →</b>
+            <div><h3>Student</h3><p>Open course guides, lessons, practice labs, and reference sheets.</p></div><b>View study guides →</b>
           </a>
           <a className="wc-audience-card" href="#/teacher">
             <div><h3>Teacher</h3><p>Review the course tools, academic work, and how the material is organized.</p></div><b>View academic work →</b>
@@ -109,21 +109,20 @@ export function TeacherPage() {
     <main id="top">
       <header className="wc-page-intro wc-teacher-intro">
         <span>For teachers</span>
-        <div><p>Academic work</p><h1>Course material, rebuilt to study from.</h1></div>
-        <p>I turn notes and assigned material into navigable lessons, diagrams, practice exercises, and references. The current tools can be opened and reviewed directly.</p>
+        <div><h1>Course notes and practice exams</h1></div>
+        <p>I use these guides to study computer networking and software testing. Each guide lists the lectures and exercises I used.</p>
       </header>
       <section className="wc-academic-list" aria-label="Current course tools">
-        <a href="#/student/csc138/dashboard"><span>CSC 138</span><div><small>Computer Network Fundamentals</small><h2>Network Lab</h2></div><b>Open tool →</b></a>
-        <a href="#/student/csc139/dashboard"><span>CSC 139</span><div><small>Operating System Principles</small><h2>Operating Systems Lab</h2></div><b>Open tool →</b></a>
+        <a href="#/student/csc138/dashboard"><span>CSC 138</span><div><small>Computer Network Fundamentals</small><h2>Network Lab</h2></div><b>Open guide →</b></a>
+        <a href="#/student/csc179/final"><span>CSC 179</span><div><small>Software Testing and Quality Assurance</small><h2>Final practice exam</h2></div><b>Open exam →</b></a>
       </section>
       <section className="wc-teacher-note">
-        <span>How the guides are built</span>
-        <h2>The notes remain traceable.</h2>
-        <p>Each course tool separates its source material, lesson data, interface components, and browser-local progress. The repository includes tests for routing, diagrams, and progress behavior.</p>
+        <h2>Sources and tests</h2>
+        <p>The repository lists the source material for each guide and includes tests for answer scoring, navigation and saved progress.</p>
         <a className="wc-heavy-link" href="https://github.com/DorkWitAFork/DorkWitAFork.github.io" target="_blank" rel="noreferrer">Review the repository ↗</a>
       </section>
     </main>
-    <footer className="wc-footer"><span>Spencer Le Bleu / Academic work</span><a href="#/">Return home ↑</a><span>Two active course tools</span></footer>
+    <footer className="wc-footer"><span>Spencer Le Bleu / Academic work</span><a href="#/">Return home ↑</a></footer>
   </div>
 }
 
@@ -131,11 +130,11 @@ export function StudentLibrary() {
   return <div className="portfolio-shell library-shell">
     <PortfolioHeader />
     <main className="library-page">
-      <header className="library-heading"><div><span className="folio-index">STUDENT DESK / FALL 2026</span><h1>Choose a<br/><em>field guide.</em></h1></div><p>Course notes transformed into focused lessons, interactive practice, and quick reference material. Progress stays in your browser.</p></header>
+      <header className="library-heading"><div><span className="folio-index">Sacramento State</span><h1>My class study guides</h1></div><p>Open a course for notes and practice questions. Your progress stays in this browser.</p></header>
       <section className="course-grid" aria-label="Available courses">
-        <a className="course-card network-course" href="#/student/csc138/dashboard"><div className="course-card-top"><span>CSC 138</span><i>UPDATED</i></div><div className="course-card-copy"><h2>Computer Network Fundamentals</h2><p>Dr. Bang Tran · Chapters 1–7</p></div><span className="course-launch">Open Network Lab <Icon name="arrow"/></span></a>
-        <article className="course-card course-coming-soon"><div className="course-card-top"><span>CSC 139</span></div><div className="course-card-copy"><h2>Operating System Principles</h2><p>Prof. Tarek Sakakini</p></div><span className="course-launch">Coming Soon</span></article>
-        <article className="course-card course-coming-soon"><div className="course-card-top"><span>CSC 179</span></div><div className="course-card-copy"><h2>Software Testing and Quality Assurance</h2><p>Dr. Ahmed Salem</p></div><span className="course-launch">Coming Soon</span></article>
+        <a className="course-card network-course" href="#/student/csc138/dashboard"><div className="course-card-top"><span>CSC 138</span></div><div className="course-card-copy"><h2>Computer Network Fundamentals</h2><p>Dr. Bang Tran · Chapters 1–7</p></div><span className="course-launch">Open Network Lab <Icon name="arrow"/></span></a>
+        <article className="course-card course-coming-soon"><div className="course-card-top"><span>CSC 139</span></div><div className="course-card-copy"><h2>Operating System Principles</h2><p>Prof. Abeer Abdel Khaleq</p></div><span className="course-launch">Coming Soon</span></article>
+        <a className="course-card" href="#/student/csc179/final"><div className="course-card-top"><span>CSC 179</span></div><div className="course-card-copy"><h2>Software Testing and Quality Assurance</h2><p>Dr. Ahmed Salem</p></div><span className="course-launch">Open final practice exam <Icon name="arrow"/></span></a>
       </section>
     </main>
   </div>

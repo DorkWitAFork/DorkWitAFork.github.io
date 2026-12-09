@@ -51,7 +51,7 @@ function Dashboard({ progress, navigate }: { progress: Csc138Progress; navigate:
 
   return <div className="page dashboard-page">
     <section className="hero">
-      <div className="hero-copy"><span className="kicker light">CSC 138 / Fall 2026</span><h1>An Introduction to Computer Networking</h1><p>A self-study field guide to computer networks, built around Dr. Bang Tran's top-down course sequence.</p><div className="hero-actions"><button className="button button-gold" onClick={() => navigate(next.chapter.id)}>Continue Chapter {next.chapter.number} <Icon name="arrow"/></button><button className="button button-outline" onClick={() => navigate('roadmap')}>View semester plan</button></div></div>
+      <div className="hero-copy"><span className="kicker light">CSC 138 / Fall 2026</span><h1>An Introduction to Computer Networking</h1><p>Lecture notes, packet traces and practice exams for Dr. Bang Tran’s course.</p><div className="hero-actions"><button className="button button-gold" onClick={() => navigate(next.chapter.id)}>Continue Chapter {next.chapter.number} <Icon name="arrow"/></button><button className="button button-outline" onClick={() => navigate('roadmap')}>View semester plan</button></div></div>
       <div className="hero-visual"><div className="signal-tag tag-one">HTTP</div><div className="signal-tag tag-two">PACKET 0111</div><NetworkDiagram/></div>
     </section>
     <section className="status-strip">
@@ -59,7 +59,7 @@ function Dashboard({ progress, navigate }: { progress: Csc138Progress; navigate:
     </section>
     <section className="dashboard-grid">
       <article className="continue-card"><div className="section-label"><span>UP NEXT</span><small>{next.lesson.minutes} MIN</small></div><span className="lesson-index">CH {next.chapter.number} · LESSON {next.lesson.number}</span><h2>{next.lesson.title}</h2><p>{next.lesson.summary}</p><button className="circle-button" aria-label={`Open ${next.lesson.title}`} onClick={() => navigate(next.chapter.id)}><Icon name="arrow" size={27}/></button></article>
-      <article className="progress-card"><div><span className="section-label-text">COURSE PROGRESS</span><h2>Build the foundation.</h2><p>{completedCount} of {lessonQueue.length} available lessons complete</p></div><ProgressRing value={percent}/><div className="progress-line"><i style={{ width: `${percent}%` }}/></div></article>
+      <article className="progress-card"><div><h2>Lesson progress</h2><p>{completedCount} of {lessonQueue.length} available lessons complete</p></div><ProgressRing value={percent}/><div className="progress-line"><i style={{ width: `${percent}%` }}/></div></article>
       <article className="field-note"><span className="section-label-text">FIELD NOTE 02</span><blockquote>“HTTP is stateless. Cookies, caches, and transport connections add the continuity and speed users expect.”</blockquote><small>APPLICATION LAYER · CHAPTER 2</small></article>
     </section>
     <section className="module-preview"><div className="module-heading"><div><span className="kicker">Current module</span><h2>{next.chapter.title}</h2></div><p>{next.chapter.summary}</p></div><div className="lesson-rail">{next.chapter.lessons.slice(0, 4).map(lesson => <button key={lesson.id} onClick={() => navigate(next.chapter.id)} className={progress.completedLessons.includes(lesson.id) ? 'complete' : ''}><span>{lesson.number}</span><strong>{lesson.title}</strong><small>{lesson.minutes} min</small>{progress.completedLessons.includes(lesson.id) && <Icon name="check" size={16}/>}</button>)}</div><p className="module-progress-note">{chapterCount} of {next.chapter.lessons.length} lessons complete in this module</p></section>
@@ -68,7 +68,7 @@ function Dashboard({ progress, navigate }: { progress: Csc138Progress; navigate:
 
 function Roadmap({ navigate }: { navigate: Navigate }) {
   return <div className="page roadmap-page">
-    <header className="page-heading"><div><span className="kicker">15-week field map</span><h1>From applications<br/>down to the wire.</h1></div><p>Follow the protocol stack through the current wireless and mobile networking slides. Use each module’s reference page to find the lecture and supporting textbook sections.</p></header>
+    <header className="page-heading"><div><span className="kicker">CSC 138</span><h1>Semester plan</h1></div><p>Open a chapter to study its lessons. The reference page lists the lecture slides and textbook sections for that chapter.</p></header>
     <div className="roadmap-notice"><strong>Final practice</strong><span>Use the <a href="#/student/csc138/final">final exam study guide</a> for worked problems from TCP congestion control through radio multipath (Chapters 3–7).</span></div>
     <section className="timeline">{semesterWeeks.map(([week, title, chapter, status, detail], index) => {
       const route = csc138ChapterList.find(item => chapter === `Chapter ${item.number}`)?.id
