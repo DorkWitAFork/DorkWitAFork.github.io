@@ -4,36 +4,52 @@ import { answerMatches } from './answerMatches'
 export const testingStorageKey = 'csc179-final-v1'
 export const examQuestions = testingTopics.flatMap(topic => topic.questions)
 export const fullExam = 'full'
-export type TestingAttempt = { answers: Record<string, string>; graded: boolean; order: string[] }
+export type TestingAttempt = { answers: Record<string, string>; graded: boolean; order: string[]; choiceOrder: Record<string, number[]> }
 type TestingSession = { scope: string; examTopic: string; attempts: Record<string, TestingAttempt> }
 
-export function newTestingAttempt(questions: TestingQuestion[]): TestingAttempt {
-  const order = questions.map(q => q.id)
+function shuffled<T>(items: Iterable<T>): T[] {
+  const order = [...items]
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[order[i], order[j]] = [order[j], order[i]]
   }
-  return { order, answers: {}, graded: false }
+  return order
+}
+
+export function newTestingAttempt(questions: TestingQuestion[]): TestingAttempt {
+  const order = shuffled(questions.map(q => q.id))
+  const choiceOrder: TestingAttempt['choiceOrder'] = {}
+  for (const q of questions) {
+    if (q.kind === 'choice') choiceOrder[q.id] = shuffled(q.choices.keys())
+  }
+  return { order, choiceOrder, answers: {}, graded: false }
 }
 
 const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
 
+function restoreOrder<T>(current: Iterable<T>, saved: unknown): T[] {
+  const allowed = new Set(current)
+  const known = Array.isArray(saved) ? saved.filter((item): item is T => allowed.has(item)) : []
+  return [...new Set([...known, ...allowed])]
+}
+
 function restoreAttempt(questions: TestingQuestion[], raw: unknown): TestingAttempt {
   const data = record(raw)
   const saved = record(data.answers)
+  const savedChoices = record(data.choiceOrder)
+  const choiceOrder: TestingAttempt['choiceOrder'] = {}
   const answers: Record<string, string> = {}
   for (const q of questions) {
     const value = saved[q.id]
     if (typeof value === 'string' && value.trim() && (q.kind === 'blank' || q.choices.includes(value))) answers[q.id] = value
+    if (q.kind === 'choice' && Array.isArray(savedChoices[q.id])) choiceOrder[q.id] = restoreOrder(q.choices.keys(), savedChoices[q.id])
   }
   const answered = Object.keys(answers).length > 0
   if (!answered && !Array.isArray(data.order)) return newTestingAttempt(questions)
 
-  // Keep the printed order for an older attempt. Drop retired IDs and append missing questions.
-  const ids = new Set(questions.map(q => q.id))
-  const savedOrder = Array.isArray(data.order) ? data.order.filter((id): id is string => ids.has(id)) : []
-  return { order: [...new Set([...savedOrder, ...ids])], answers, graded: answered && data.graded === true }
+  const order = restoreOrder(questions.map(q => q.id), data.order)
+  return { order, choiceOrder, answers, graded: answered && data.graded === true }
 }
 
 export function readTestingSession(): TestingSession {
