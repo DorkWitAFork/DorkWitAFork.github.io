@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { testingTopics } from '../src/data/csc179Final'
 
 test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([])
@@ -100,6 +101,74 @@ test('CSC 179: answer each format, resume on another topic, grade and start over
   await page.getByRole('link', { name: 'All study guides' }).click()
   await expect(page).toHaveURL('/#/student')
   expect(await page.evaluate(keys => keys.map(key => localStorage.getItem(key)), oldProgress.map(([key]) => key))).toEqual(oldProgress.map(([, value]) => value))
+})
+
+test('CSC 179: grade 15 questions, revisit two sections and reshuffle just one', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.addInitScript(() => { Math.random = () => 0 })
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('csc179-final-v1', JSON.stringify({ topic: 'integration', answers: { 'int-driver-name': 'driver' }, graded: true })))
+  await page.goto('/#/student/csc179/final')
+  const full = page.getByRole('button', { name: /Full exam · 150 questions/ })
+  const single = page.getByRole('button', { name: /Single section · 15 questions/ })
+  const picker = page.getByRole('combobox', { name: 'Practice section' })
+  const grade = page.getByRole('button', { name: 'Grade section', exact: true })
+  const results = page.getByRole('region', { name: 'Section results' })
+  const order = () => page.locator('.testing-question legend').allTextContents()
+  const fullResults = page.getByRole('region', { name: 'Exam results' })
+  await expect(fullResults).toContainText('1 / 150 correct')
+  const fullOrder = await order()
+
+  await single.click()
+  await expect(picker).toHaveValue('integration')
+  await expect(grade).toBeDisabled()
+  await expect(page.locator('.testing-question')).toHaveCount(15)
+  await expect(page.locator('.testing-question .feedback')).toHaveCount(0)
+  const firstOrder = await order()
+  const topic = testingTopics.find(t => t.id === 'integration')!
+  for (const q of topic.questions) {
+    const question = page.getByRole('group', { name: q.prompt })
+    if (q.kind === 'blank') await question.getByRole('textbox').fill(q.id === 'int-driver-name' ? 'stub' : q.accepted[0])
+    else await question.getByRole('radio', { name: q.accepted[0], exact: true }).check()
+  }
+  await expect(page.getByText('15 of 15 answered', { exact: true })).toBeVisible()
+  await grade.click()
+  await expect(results).toContainText('14 / 15 correct (93%)')
+  await expect(page.locator('.testing-question .feedback')).toHaveCount(15)
+
+  await picker.selectOption('systems')
+  await page.getByRole('group', { name: /configuration snapshot/ }).getByRole('textbox').fill('StAtIc')
+  await grade.click()
+  await expect(results).toContainText('1 / 15 correct')
+  await expect(results).toContainText('14 unanswered')
+  await picker.selectOption('integration')
+  await page.reload()
+  await expect(picker).toHaveValue('integration')
+  await expect(results).toContainText('14 / 15 correct')
+  expect(await order()).toEqual(firstOrder)
+  await results.getByRole('button', { name: 'Edit answers' }).click()
+  const driver = page.getByRole('group', { name: /in place of an unfinished caller/ }).getByRole('textbox')
+  await expect(driver).toHaveValue('stub')
+  await driver.fill('DRIVER')
+  await grade.click()
+  await expect(results).toContainText('15 / 15 correct (100%)')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+
+  await full.click()
+  await expect(fullResults).toContainText('1 / 150 correct')
+  await expect(driver).toHaveValue('driver')
+  expect(await order()).toEqual(fullOrder)
+  await single.click()
+  await page.evaluate(() => { Math.random = () => 0.5 })
+  page.once('dialog', dialog => dialog.accept())
+  await results.getByRole('button', { name: 'Retry this section' }).click()
+  await expect(page.getByText('0 of 15 answered', { exact: true })).toBeVisible()
+  expect(await order()).not.toEqual(firstOrder)
+  await expect(driver).toHaveValue('')
+  await picker.selectOption('systems')
+  await expect(results).toContainText('1 / 15 correct')
+  await full.click()
+  await expect(fullResults).toContainText('1 / 150 correct')
 })
 
 test('a missing course chunk offers a way back and can recover on reload', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { testingTopics } from '../data/csc179Final'
-import { examQuestions, isCorrect, newTestingAttempt, readTestingAttempt, scoreTestingQuestions, testingStorageKey } from './csc179Exam'
+import { examQuestions, isCorrect, newTestingAttempt, readTestingSession, scoreTestingQuestions, testingStorageKey } from './csc179Exam'
 
 afterEach(() => { vi.restoreAllMocks(); localStorage.clear() })
 
@@ -33,17 +33,47 @@ describe('CSC 179 final practice', () => {
     expect(scoreTestingQuestions(testingTopics[9].questions, answers)).toEqual({ answered: 2, correct: 1, total: 15 })
   })
 
-  it('resumes a graded draft using known IDs, dropping invalid choices and unexpected fields', () => {
+  it('resumes a pre-section full exam with its topic, answers, grade and original question order', () => {
     localStorage.setItem(testingStorageKey, JSON.stringify({ topic: 'paths', graded: true, answers: { 'path-vg': '6', 'sys-open': 'invalid option', unknown: 'outside the bank', 'int-stub-name': 123, 'sys-static': ' ' } }))
-    expect(readTestingAttempt()).toEqual({ topic: 'paths', graded: true, answers: { 'path-vg': '6' } })
-    localStorage.setItem(testingStorageKey, JSON.stringify({ topic: 'retired', graded: true, answers: {} }))
-    expect(readTestingAttempt()).toEqual(newTestingAttempt())
+    expect(readTestingSession()).toEqual({ scope: 'full', examTopic: 'paths', attempts: { full: { order: examQuestions.map(q => q.id), graded: true, answers: { 'path-vg': '6' } } } })
+  })
+
+  it('shuffles the full bank and a section on new attempts without duplicating or changing questions', () => {
+    const random = vi.spyOn(Math, 'random')
+    for (const questions of [examQuestions, testingTopics[0].questions]) {
+      const original = questions.map(q => q.id)
+      random.mockReturnValue(0)
+      const first = newTestingAttempt(questions)
+      random.mockReturnValue(0.5)
+      const second = newTestingAttempt(questions)
+      expect(first.order).not.toEqual(second.order)
+      for (const draft of [first, second]) expect([...draft.order].sort()).toEqual([...original].sort())
+      expect(questions.map(q => q.id)).toEqual(original)
+    }
+  })
+
+  it('restores only the selected section’s questions and repairs a partial or stale order', () => {
+    localStorage.setItem(testingStorageKey, JSON.stringify({ scope: 'integration', examTopic: 'systems', attempts: {
+      full: { answers: { 'sys-static': 'static' } },
+      integration: { order: ['int-stub-name', 'sys-static', 'int-stub-name', 'retired'], answers: { 'int-stub-name': 'stub', 'sys-static': 'static' }, graded: true },
+    } }))
+    const session = readTestingSession()
+    expect(session.scope).toBe('integration')
+    expect(session.attempts.full.answers).toEqual({ 'sys-static': 'static' })
+    const section = session.attempts.integration
+    expect(section.answers).toEqual({ 'int-stub-name': 'stub' })
+    expect(section.graded).toBe(true)
+    expect(section.order[0]).toBe('int-stub-name')
+    expect([...section.order].sort()).toEqual(testingTopics[9].questions.map(q => q.id).sort())
   })
 
   it('can start an attempt with corrupt or unavailable browser storage', () => {
+    const empty = { scope: 'full', examTopic: 'systems', attempts: { full: { answers: {}, graded: false } } }
+    localStorage.setItem(testingStorageKey, JSON.stringify({ scope: 'retired', examTopic: 'retired', attempts: { full: { answers: {}, graded: true } } }))
+    expect(readTestingSession()).toMatchObject(empty)
     localStorage.setItem(testingStorageKey, '{')
-    expect(readTestingAttempt()).toEqual(newTestingAttempt())
+    expect(readTestingSession()).toMatchObject(empty)
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('Unavailable') })
-    expect(readTestingAttempt()).toEqual(newTestingAttempt())
+    expect(readTestingSession()).toMatchObject(empty)
   })
 })

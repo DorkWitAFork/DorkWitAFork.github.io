@@ -6,6 +6,8 @@
 .testing-exam summary, .testing-link { color: var(--theme-accent); cursor: pointer; }
 .testing-link { padding: 3px 0; background: transparent; font: inherit; border: 0; text-decoration: underline; text-align: left; }
 .testing-picker { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: end; margin: 28px 0 4px; padding-top: 22px; border-top: 1px solid var(--theme-line); }
+.testing-mode { grid-column: 1 / -1; }
+.testing-mode .button { transition: none; }
 .testing-picker-field, .testing-blank, .testing-progress { display: grid; gap: 6px; font-size: 14px; }
 .testing-picker select, .testing-blank input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--theme-line); background: var(--theme-sheet); color: inherit; font: inherit; }
 .testing-progress progress { width: 100%; accent-color: var(--theme-accent); }
@@ -30,5 +32,6 @@
 @media (max-width: 600px) {
   .testing-exam { width: calc(100% - 28px); margin-top: 24px; }
   .testing-picker { grid-template-columns: minmax(0, 1fr); }
+  .testing-mode .button { flex: 1; padding-inline: 8px; }
   .testing-question { padding: 14px; }
 }
