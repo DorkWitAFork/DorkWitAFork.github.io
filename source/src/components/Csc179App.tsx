@@ -5,14 +5,14 @@ import './csc179.css'
 
 const format = { choice: 'Multiple choice', boolean: 'True or false', blank: 'Fill in the blank' } as const
 
-function Question({ question: q, number, response, graded, change }: {
-  question: TestingQuestion; number: number; response: string; graded: boolean; change: (value: string) => void
+function Question({ question: q, number, choiceOrder, response, graded, change }: {
+  question: TestingQuestion; number: number; choiceOrder?: number[]; response: string; graded: boolean; change: (value: string) => void
 }) {
   const correct = graded && isCorrect(q, response)
   return <fieldset className="testing-question" disabled={graded}>
     <legend><small>{number} · {format[q.kind]}</small>{q.prompt}</legend>
     {q.kind === 'blank' ? <label className="testing-blank">Your answer<input type="text" autoComplete="off" spellCheck={false} value={response} onChange={event => change(event.target.value)}/></label> :
-      <div className="testing-choices">{q.choices.map(option => <label key={option}>
+      <div className="testing-choices">{(choiceOrder?.map(i => q.choices[i]) ?? q.choices).map(option => <label key={option}>
         <input type="radio" name={q.id} value={option} checked={option === response} onChange={() => change(option)}/>{option}
       </label>)}</div>}
     {graded && <p className={`feedback ${correct ? 'correct' : 'incorrect'}`}><strong>{correct ? 'Correct.' : `${response.trim() ? 'Incorrect.' : 'Not answered.'} Answer: ${q.accepted[0]}.`}</strong> {q.explanation}</p>}
@@ -62,7 +62,7 @@ export default function Csc179App() {
     requestAnimationFrame(() => scoreHeading.current?.focus())
   }
   const restart = () => {
-    if (!window.confirm(`Clear the answers for ${isFull ? 'the full exam' : topic.title} and reshuffle its questions?`)) return
+    if (!window.confirm(`Clear the answers for ${isFull ? 'the full exam' : topic.title} and reshuffle the questions and multiple-choice options?`)) return
     const fresh = newTestingAttempt(bank)
     setSession(prev => ({ ...prev, examTopic: isFull ? testingTopics[0].id : prev.examTopic, attempts: { ...prev.attempts, [scope]: fresh } }))
     requestAnimationFrame(() => topicHeading.current?.focus())
@@ -72,7 +72,7 @@ export default function Csc179App() {
     <header className="notebook-header"><a className="notebook-name" href="#/">Spencer Le Bleu</a><nav aria-label="Course navigation"><a href="#/student">All study guides</a></nav></header>
     <main className="testing-exam">
       <header className="testing-intro"><p className="kicker">CSC 179 · Software Testing and Quality Assurance · Dr. Ahmed Salem</p><h1>Final practice exam</h1>
-        <p>Take the full exam or get a score for one section. Each new attempt shuffles the questions within each topic.</p>
+        <p>Take the full exam or get a score for one section. Each new attempt shuffles question order and multiple-choice options.</p>
         <details><summary>What to study</summary><p>These original questions follow the lecture topics in <cite>Study Guide Questions.docx</cite>. Each topic includes notes, a worked example and the course sources.</p><ol>{testingTopics.map(t => <li key={t.id}><button type="button" className="testing-link" onClick={() => goToTopic(t)}>{t.title}</button></li>)}</ol></details>
       </header>
 
@@ -97,7 +97,7 @@ export default function Csc179App() {
         <header><span className="kicker">{isFull ? `Topic ${topicIndex + 1} of ${testingTopics.length}` : 'Section practice'} · Questions {offset + 1}–{offset + topic.questions.length}</span><h2 id="testing-topic-title" ref={topicHeading} tabIndex={-1}>{topic.title}</h2>
           <details><summary>Study notes and example</summary><p>{topic.notes}</p><p><strong>Example.</strong> {topic.example}</p><p className="lab-note">{topic.source}</p></details>
         </header>
-        {visibleQuestions.map((q, i) => <Question key={q.id} question={q} number={offset + i + 1} graded={attempt.graded} response={attempt.answers[q.id] ?? ''} change={value => updateAttempt(prev => ({ ...prev, answers: { ...prev.answers, [q.id]: value } }))}/>)}
+        {visibleQuestions.map((q, i) => <Question key={q.id} question={q} number={offset + i + 1} choiceOrder={attempt.choiceOrder[q.id]} graded={attempt.graded} response={attempt.answers[q.id] ?? ''} change={value => updateAttempt(prev => ({ ...prev, answers: { ...prev.answers, [q.id]: value } }))}/>)}
       </section>
 
       <footer className="testing-controls">{isFull && <div className="button-row"><button className="button button-small button-ghost" disabled={topicIndex === 0} onClick={() => goToTopic(testingTopics[topicIndex - 1])}>Previous topic</button><button className="button button-small" disabled={topicIndex === testingTopics.length - 1} onClick={() => goToTopic(testingTopics[topicIndex + 1])}>Next topic</button></div>}

@@ -35,7 +35,7 @@ describe('CSC 179 final practice', () => {
 
   it('resumes a pre-section full exam with its topic, answers, grade and original question order', () => {
     localStorage.setItem(testingStorageKey, JSON.stringify({ topic: 'paths', graded: true, answers: { 'path-vg': '6', 'sys-open': 'invalid option', unknown: 'outside the bank', 'int-stub-name': 123, 'sys-static': ' ' } }))
-    expect(readTestingSession()).toEqual({ scope: 'full', examTopic: 'paths', attempts: { full: { order: examQuestions.map(q => q.id), graded: true, answers: { 'path-vg': '6' } } } })
+    expect(readTestingSession()).toEqual({ scope: 'full', examTopic: 'paths', attempts: { full: { order: examQuestions.map(q => q.id), choiceOrder: {}, graded: true, answers: { 'path-vg': '6' } } } })
   })
 
   it('shuffles the full bank and a section on new attempts without duplicating or changing questions', () => {
@@ -52,15 +52,27 @@ describe('CSC 179 final practice', () => {
     }
   })
 
+  it('gives each multiple-choice question a complete option order for the attempt', () => {
+    const attempt = newTestingAttempt(examQuestions)
+    for (const q of examQuestions) {
+      if (q.kind === 'choice') {
+        const displayed = attempt.choiceOrder[q.id].map(i => q.choices[i])
+        expect([...displayed].sort()).toEqual([...q.choices].sort())
+        expect(displayed.filter(option => isCorrect(q, option))).toEqual(q.accepted)
+      } else expect(attempt.choiceOrder[q.id]).toBeUndefined()
+    }
+  })
+
   it('restores only the selected section’s questions and repairs a partial or stale order', () => {
     localStorage.setItem(testingStorageKey, JSON.stringify({ scope: 'integration', examTopic: 'systems', attempts: {
       full: { answers: { 'sys-static': 'static' } },
-      integration: { order: ['int-stub-name', 'sys-static', 'int-stub-name', 'retired'], answers: { 'int-stub-name': 'stub', 'sys-static': 'static' }, graded: true },
+      integration: { order: ['int-stub-name', 'sys-static', 'int-stub-name', 'retired'], choiceOrder: { 'int-unit': [3, 3, 12, null, '2', 1], 'int-stub': [1, 0], 'sys-open': [1, 2, 3, 0] }, answers: { 'int-stub-name': 'stub', 'sys-static': 'static' }, graded: true },
     } }))
     const session = readTestingSession()
     expect(session.scope).toBe('integration')
     expect(session.attempts.full.answers).toEqual({ 'sys-static': 'static' })
     const section = session.attempts.integration
+    expect(section.choiceOrder).toEqual({ 'int-unit': [3, 1, 0, 2] })
     expect(section.answers).toEqual({ 'int-stub-name': 'stub' })
     expect(section.graded).toBe(true)
     expect(section.order[0]).toBe('int-stub-name')

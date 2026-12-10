@@ -19,6 +19,6 @@ The guide labels its second white-box heading “Lecture #5: White Box Testing, 
 
 **Full exam** grades all 150 questions. **Single section** grades only the 15 questions in the selected topic: eight multiple choice, four true/false and three fill-ins. Each correct answer earns one point. You can submit a partial attempt; unanswered questions count as incorrect. Grading shows the correct answers and explanations. Fill-ins accept the listed equivalent terms and ignore capitalization and extra spaces.
 
-A new attempt shuffles question order within each topic. Returning to an attempt or choosing **Edit answers** keeps the same order. The browser saves the full exam and each section’s answers, order and graded state separately under `csc179-final-v1`. A retry clears and reshuffles only the selected attempt. Full exams already in progress keep their answers and original question order.
+A new attempt shuffles the questions within each topic and the answer options for each multiple-choice question. The browser saves both orders, the answers and the graded state for each attempt under `csc179-final-v1`. Resuming or choosing **Edit answers** keeps the same layout. A retry clears and reshuffles only the selected attempt. Attempts saved before option shuffling keep their original option order.
 
 UI references: [W3C writing guidance](https://www.w3.org/WAI/tips/writing/) for descriptive page titles, headings and link text; [USWDS radio buttons](https://designsystem.digital.gov/components/radio-buttons/) for labeled, vertically arranged choices grouped by question.
