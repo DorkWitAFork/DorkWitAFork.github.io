@@ -1,4 +1,5 @@
 import type { QuizQuestion } from '../types'
+import { takeHomeCases } from './csc138TakeHome'
 
 // The original Chapters 5–7 set, retained as extra practice.
 export const finalReviewQuestions: QuizQuestion[] = [
@@ -20,7 +21,7 @@ function examItem(page: number, id: string, prompt: string, choices: [string, st
   return { id: `guide-exam-${id}`, page, prompt, choices, answer, explanation: `${reasoning} Review: guide p. ${page}.` }
 }
 
-export const practiceFinalQuestions = [
+const guideExamQuestions = [
   examItem(1, 'window', 'An MSS is 1,000 bytes. cwnd is 16 MSS, rwnd is 10,000 bytes and 6,000 bytes are outstanding. With RTT 50 ms, which pair gives the additional allowance now and the rough window-limited sending rate?',
     ['10,000 bytes; 320,000 bytes/s', '4,000 bytes; 200,000 bytes/s', '4,000 bytes; 80,000 bytes/s', '10,000 bytes; 200,000 bytes/s'], 1,
     'rwnd is smaller than 16,000. The sender can add 10,000−6,000=4,000 bytes now. The rate estimate uses the full limiting window: 10,000/0.050=200,000 bytes/s.'),
@@ -94,3 +95,7 @@ export const practiceFinalQuestions = [
     ['Equal amplitudes always give twice the one-copy power', 'The routing protocol switches between the reflected and direct next hop', 'Coherence time is the difference in path lengths divided by speed', 'In phase, the combined amplitude doubles and power quadruples; exactly opposite phases cancel'], 3,
     'Add the fields with their phases before squaring for power. Path delay, frequency and reflection phase matter. This local interference is distinct from average distance-dependent loss.'),
 ] satisfies (QuizQuestion & { page: number })[]
+
+export const practiceFinalQuestions = [...guideExamQuestions, ...takeHomeCases.map(({ id, slides, exam }) => ({
+  ...exam, id: `${id}-exam`, explanation: `${exam.explanation} Review: CSC138_Final_Review.pdf, slides ${slides}.`,
+}))]

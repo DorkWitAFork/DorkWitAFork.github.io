@@ -17,6 +17,8 @@
 
 The guide labels its second white-box heading “Lecture #5: White Box Testing, Path Testing”; the matching slide deck labels it Lecture 8. The site identifies this topic by **Path testing**, separately from black-box design. Examples specify whether both Boolean operands are evaluated: assigning a value to a short-circuited operand does not exercise that outcome. Complexity calculations state the connected-graph and decision-counting conventions.
 
-There are eight multiple-choice, four true/false and three fill-in questions per topic. Each correct answer is worth one point. Grading shows the correct answer and its reasoning. Fill-ins accept the listed equivalent terms, ignore capitalization and normalize whitespace. Answers, current topic and graded state are stored under `csc179-final-v1` in the browser.
+**Full exam** grades all 150 questions. **Single section** grades only the 15 questions in the selected topic: eight multiple choice, four true/false and three fill-ins. Each correct answer earns one point. You can submit a partial attempt; unanswered questions count as incorrect. Grading shows the correct answers and explanations. Fill-ins accept the listed equivalent terms and ignore capitalization and extra spaces.
+
+A new attempt shuffles question order within each topic. Returning to an attempt or choosing **Edit answers** keeps the same order. The browser saves the full exam and each section’s answers, order and graded state separately under `csc179-final-v1`. A retry clears and reshuffles only the selected attempt. Full exams already in progress keep their answers and original question order.
 
 UI references: [W3C writing guidance](https://www.w3.org/WAI/tips/writing/) for descriptive page titles, headings and link text; [USWDS radio buttons](https://designsystem.digital.gov/components/radio-buttons/) for labeled, vertically arranged choices grouped by question.

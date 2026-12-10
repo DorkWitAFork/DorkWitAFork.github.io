@@ -8,8 +8,8 @@ describe('CSC 138 final study guide', () => {
     expect(finalStudyTopics.map(topic => topic.page)).toEqual(pages)
     const references = `TCP-1 SUB-1 SUB-2 NAT-1 NAT-2 IP6-1 IP6-2 SDN-1 SDN-2 LS-1 LS-2 DV-1 DV-2 CRC-1 ALO-1 ALO-2 MAC-1 MAC-2 LAN-1 RAD-1 LOSS-1 LOSS-2 MP-1 MP-2`.split(' ')
     expect(finalStudyTopics.flatMap(topic => topic.drills.map(drill => drill.id))).toEqual(references)
-    expect(practiceFinalQuestions).toHaveLength(24)
-    for (const page of pages) expect(practiceFinalQuestions.filter(q => q.page === page)).toHaveLength(2)
+    expect(practiceFinalQuestions).toHaveLength(30)
+    for (const page of pages) expect(practiceFinalQuestions.filter(q => 'page' in q && q.page === page)).toHaveLength(2)
   })
 
   it('grades CRC using a divisible transmitted word and the actual received (unpadded) word', () => {

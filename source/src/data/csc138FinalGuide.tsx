@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { dijkstraTrace, lectureGraph } from '../lib/routingAlgorithms'
-import type { NetworkWorksheet, WorksheetField } from './networkWorksheets'
+import { worksheetField as field, type NetworkWorksheet, type WorksheetField } from './networkWorksheets'
 
 export type FinalStudyTopic = {
   page: number
+  reviewSlides: string
   chapters: number[]
   title: string
   overview: string
@@ -23,13 +24,9 @@ export type FinalStudyTopic = {
 const drill = (code: string, title: string, prompt: string, fields: WorksheetField[]): NetworkWorksheet => ({
   id: code, title: `${code} · ${title}`, prompt, fields,
 })
-const field = (label: string, answer: string | string[] | number, hint: string, explanation: string, tolerance = 0): WorksheetField =>
-  typeof answer === 'number' ? { label, answers: [String(answer)], hint, explanation, tolerance }
-    : { label, answers: Array.isArray(answer) ? answer : [answer], hint, explanation }
-
 export const finalStudyTopics: FinalStudyTopic[] = [
   {
-    page: 1, chapters: [3], title: 'TCP congestion control',
+    page: 1, reviewSlides: '3–5', chapters: [3], title: 'TCP congestion control',
     overview: 'A laptop can have plenty of receive-buffer space while its download is stuck behind a busy link. Identify which limit matters before predicting the next TCP window.',
     model: <>In-flight limit = min(cwnd, rwnd). Window-limited rate ≈ usable window in bytes / RTT in seconds.</>,
     method: [
@@ -55,7 +52,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ])],
   },
   {
-    page: 2, chapters: [4], title: 'IPv4 subnetting and longest-prefix forwarding',
+    page: 2, reviewSlides: '6–11', chapters: [4], title: 'IPv4 subnetting and longest-prefix forwarding',
     overview: 'A school needs addresses for three LANs. Size and align each block first. Later, when a packet arrives, the router answers a different question: which matching route is most specific?',
     model: <>Smallest h with 2<sup>h</sup> − 2 ≥ required interfaces. Prefix length = 32 − h.</>,
     method: [
@@ -64,11 +61,11 @@ export const finalStudyTopics: FinalStudyTopic[] = [
       'Check containment before comparing prefix lengths. A /23 wins against a /20 only if both actually match the destination. For an on-link printer, the host sends directly; for an off-link server, the first Ethernet frame goes to the gateway’s MAC.',
     ],
     example: {
-      prompt: 'In 192.0.2.0/24, give 58, 26 and 12 interfaces the smallest ordinary LANs. Give the gateway the first usable address and a host the second. All last-octet abbreviations below start with 192.0.2.',
+      prompt: 'Pack the left (58 interfaces), right (26) and bottom (12) LANs into 192.0.2.0/24, largest first. Each count includes its gateway. Give the gateway the first usable address and a host the second. Separately, Fly-By-Night advertises 200.23.16.0/20 and ISPs-R-Us advertises 200.23.18.0/23. Where do 200.23.19.77 and 200.23.27.77 go? Give both ends of the /23.',
       table: { caption: 'Address plan (mask column gives the full subnet mask)', columns: ['Need', 'Network', 'Mask', 'Usable', 'Broadcast', 'Gateway / host'], rows: [
         ['58', '.0/26', '255.255.255.192', '.1–.62', '.63', '.1 / .2'], ['26', '.64/27', '255.255.255.224', '.65–.94', '.95', '.65 / .66'], ['12', '.96/28', '255.255.255.240', '.97–.110', '.111', '.97 / .98'],
       ] },
-      steps: ['A /27 has only 30 usable addresses, so the largest LAN needs /26. The next two blocks start at .64 and .96, aligned to their sizes of 32 and 16.', 'For a separate route lookup, 200.23.16.0/20 covers third octets 16–31. An exception 200.23.18.0/23 covers 18–19. Thus 200.23.19.77 takes the /23; 200.23.27.77 takes the /20.'],
+      steps: ['A /27 has only 30 usable addresses, so the left LAN needs /26. The right and bottom LANs start at .64 and .96, aligned to their block sizes of 32 and 16. The abbreviated addresses in the table start with 192.0.2.', 'The /20 covers third octets 16–31. The /23 runs from 200.23.18.0 through 200.23.19.255, including all 512 addresses. Both prefixes match 200.23.19.77, so the longer /23 sends it to ISPs-R-Us. Only the /20 matches 200.23.27.77; it goes to Fly-By-Night.'],
     },
     quickCheck: ['Once the output interface is chosen, which queued packet goes next?', 'FIFO serves arrival order; strict priority selects the highest nonempty class; round robin rotates among nonempty classes. With all classes backlogged, ideal weighted fair queuing gives each class R × its weight / sum of weights. On a 12 Mb/s output with weights 1, 2 and 3, the weight-2 class gets 12×2/6 = 4 Mb/s.'],
     drills: [
@@ -87,7 +84,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ],
   },
   {
-    page: 3, chapters: [4], title: 'NAT: trace the request and the reply',
+    page: 3, reviewSlides: '12–14', chapters: [4], title: 'NAT: trace the request and the reply',
     overview: 'Two laptops can both use local port 4100 to visit the same server. To the server, they appear under the same public IP. The translated port lets the NAT tell the returning connections apart.',
     model: <>For one transport protocol, write source IP:port → destination IP:port at each observation point.</>,
     method: [
@@ -118,7 +115,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ],
   },
   {
-    page: 4, chapters: [4], title: 'IPv6 addresses, headers and tunnels',
+    page: 4, reviewSlides: '15–17', chapters: [4], title: 'IPv6 addresses, headers and tunnels',
     overview: 'An IPv6 packet can cross an IPv4-only part of the path without changing its IPv6 endpoints. First read the address correctly, then draw the inner and outer headers separately.',
     model: <>8 groups × 16 bits = 128 address bits. A /64 fixes the first 4 expanded groups.</>,
     method: [
@@ -127,11 +124,11 @@ export const finalStudyTopics: FinalStudyTopic[] = [
       'Dual stack means an endpoint supports both IP versions. For a tunnel, the entry adds an IPv4 header and the exit removes it. Interior IPv4 routers decrement the outer TTL, not the inner IPv6 Hop Limit.',
     ],
     example: {
-      prompt: 'A’s address is 2001:0db8:0001:0000:0000:0000:0000:000a/64; F is 2001:db8:2::f. B (192.0.2.10) tunnels A’s datagram to E (198.51.100.20) across two IPv4 routers. Which addresses does each observer see?',
+      prompt: 'A’s address is 2001:0db8:0001:0000:0000:0000:0000:000a/64; F is 2001:db8:2::f. B (192.0.2.10) tunnels A’s datagram to E (198.51.100.20) across IPv4 routers C and D. Which address pairs appear on C→D and E→F? Which lifetime field does C change?',
       table: { caption: 'One datagram at three links', columns: ['Link', 'Header used for forwarding', 'IPv6 source → destination'], rows: [
         ['A to B', 'IPv6', '2001:db8:1::a → 2001:db8:2::f'], ['Inside B–E tunnel', 'IPv4: 192.0.2.10 → 198.51.100.20', '2001:db8:1::a → 2001:db8:2::f'], ['E to F', 'IPv6', '2001:db8:1::a → 2001:db8:2::f'],
       ] },
-      steps: ['Remove leading zeros, then compress four consecutive zero groups: 2001:db8:1::a. Zero the last four expanded groups for the network prefix: 2001:db8:1::/64.', 'Inside the tunnel, E is the outer routing destination. On E’s output link the IPv4 wrapper is gone; the destination is still F, not E.'],
+      steps: ['Remove leading zeros, then compress four consecutive zero groups: 2001:db8:1::a. Zero the last four expanded groups for the network prefix: 2001:db8:1::/64.', 'C forwards toward E and decreases the outer IPv4 TTL. The inner IPv6 Hop Limit stays unchanged at C. E removes the IPv4 header; the IPv6 destination on its output link is still F.'],
     },
     quickCheck: ['Does /64 make this a 64-bit address?', 'No. The address is still 128 bits. The slash tells you how many leading bits must match the network prefix.'],
     drills: [
@@ -148,7 +145,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ],
   },
   {
-    page: 5, chapters: [4, 5], title: 'SDN: match, priority and action',
+    page: 5, reviewSlides: '18–20', chapters: [4, 5], title: 'SDN: match, priority and action',
     overview: 'A switch can send packets for the same host in different directions, or discard one of them. The input port and the packet header together decide which rules match.',
     model: <>Match every specified field. Of the matching rows, choose the highest stated priority. Apply that row’s action once.</>,
     method: [
@@ -157,7 +154,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
       'An application expresses policy through the northbound interface. The controller maintains network state and installs rules southbound, for example with OpenFlow. The switch handles matching packets locally. One logical controller can run on several machines.',
     ],
     example: {
-      prompt: 'At s2, h4 is on port 4. Priority 30 drops packets for h4 arriving on port 2. Priority 10 sends other packets for h4 out port 4. The priority-0 wildcard sends to the controller. Trace three arrivals.',
+      prompt: 'At s2, priority 30 drops packets for h4 arriving on port 2. Priority 10 sends packets for h4 out port 4 to h4. Priority 0 sends any packet to the controller. A arrives on port 2 from h1 for h4, B on port 1 from h6 for h4, and C on port 2 from h1 for h3. Give the winning priority and action for each.',
       table: { caption: 'Compare matches before taking an action', columns: ['Arrival', 'Matching priorities', 'Decision'], rows: [
         ['Port 2, destination h4', '30, 10, 0', 'Drop'], ['Port 1, destination h4', '10, 0', 'Output 4'], ['Port 2, destination h3', '0', 'Controller only'],
       ] },
@@ -178,7 +175,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ],
   },
   {
-    page: 6, chapters: [5], title: 'Link state: run Dijkstra and recover a first hop',
+    page: 6, reviewSlides: '21–23', chapters: [5], title: 'Link state: run Dijkstra and recover a first hop',
     overview: 'Write one row after each settled router. Seeing the destination in a row is not enough to stop: a cheaper route can still appear before it is settled.',
     model: <>Relax unsettled k through j: D(k) ← min(D(k), D(j) + c(j,k)). Update p(k) only on improvement.</>,
     method: [
@@ -208,7 +205,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ],
   },
   {
-    page: 7, chapters: [5], title: 'Distance vector: use the previous round',
+    page: 7, reviewSlides: '24–26', chapters: [5], title: 'Distance vector: use the previous round',
     overview: 'A neighbor can tell you its cost to the destination. You still have to pay for the link to that neighbor. When the updates happen together, a new estimate needs another round to reach you.',
     model: <>D<sub>x</sub>(t) = min over neighbors v of [c(x,v) + D<sub>v</sub>(t)].</>,
     method: [
@@ -238,7 +235,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ],
   },
   {
-    page: 8, chapters: [6], title: 'Error detection: parity, checksums and CRC',
+    page: 8, reviewSlides: '27–29', chapters: [6], title: 'Error detection: parity, checksums and CRC',
     overview: 'When a frame reaches a switch, its check field travels with the data. A failed check is evidence of corruption; most checks do not say which bit to repair.',
     model: <>For a generator of r+1 bits, divide data × 2<sup>r</sup> by the generator using XOR. Append the r-bit remainder to the original data.</>,
     method: [
@@ -247,7 +244,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
       'At the sender pad with r zeros. Use a window the width of the generator. If its left bit is 0 use an all-zero mask; otherwise use the generator. Drop the left XOR bit and bring down the next unread bit. At the receiver divide the received codeword without padding.',
     ],
     example: {
-      prompt: 'Send 100110 with generator 1011. The generator is four bits long, so divide 100110000. Work one four-bit window at a time.',
+      prompt: 'Send 100110 with generator 1011. Divide 100110000 one four-bit window at a time. What check bits and nine-bit frame do you send? If only the final bit flips, what remainder does the receiver get?',
       table: { caption: 'CRC division, including the leading zeros', columns: ['Window', 'Mask', 'XOR result', 'Next bit'], rows: [
         ['1001', '1011', '0010', '1'], ['0101', '0000', '0101', '0'], ['1010', '1011', '0001', '0'], ['0010', '0000', '0010', '0'], ['0100', '0000', '0100', '0'], ['1000', '1011', '0011', '—'],
       ] },
@@ -262,7 +259,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ])],
   },
   {
-    page: 9, chapters: [6], title: 'ALOHA: read the trace, then choose a model',
+    page: 9, reviewSlides: '30–32', chapters: [6], title: 'ALOHA: read the trace, then choose a model',
     overview: 'A slot with three attempts does not deliver three frames. Count attempts to find the offered load, and count slots with exactly one attempt to find observed throughput.',
     model: <>Finite slotted: P(one success) = Np(1−p)<sup>N−1</sup>. Poisson: S<sub>pure</sub> = Ge<sup>−2G</sup>; S<sub>slotted</sub> = Ge<sup>−G</sup>.</>,
     method: [
@@ -293,7 +290,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ],
   },
   {
-    page: 10, chapters: [6], title: 'Channel access and Ethernet switch learning',
+    page: 10, reviewSlides: '33–38', chapters: [6], title: 'Channel access and Ethernet switch learning',
     overview: 'First decide who can send on the link. After a frame arrives, decide where the switch should send it. A time-slot calculation and a switch-table lookup answer different questions.',
     model: <>Useful rate = payload bits delivered per cycle / cycle time. A switch learns from the source and forwards by the destination.</>,
     method: [
@@ -302,7 +299,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
       'For every arriving frame, record source MAC → ingress port in its VLAN. Known unicast elsewhere: forward on that port. Known destination on ingress: filter. Unknown unicast or broadcast: flood to other eligible ports in that VLAN. Entries can age out. EtherType identifies payload protocol; the FCS checks for corruption.',
     ],
     example: {
-      prompt: 'Six stations share 12 Mb/s. Only three are backlogged; each sends one 1,200-bit payload per turn. Compare fixed shares with polling at 10 µs for each station. Then trace a six-port switch with an empty table, all in the same VLAN.',
+      prompt: 'Six stations share 12 Mb/s. Only stations 1, 3 and 4 have data; each sends one 1,200-bit payload per turn. Compare fixed TDMA and FDMA shares with polling at 10 µs per station. Then trace an empty six-port switch on one VLAN: B→C′ enters port 2, C′→B enters port 6, and A′ broadcasts ARP on port 4. For each arrival, which entry does the switch learn and which ports transmit?',
       table: { caption: 'Switch state accumulates from one arrival to the next', columns: ['Frame / ingress', 'Learn', 'Outputs'], rows: [
         ['B → C′ on 2', 'B:2', '1, 3, 4, 5, 6'], ['C′ → B on 6', 'C′:6', '2 only'], ['A′ broadcasts ARP on 4', 'A′:4', '1, 2, 3, 5, 6'],
       ] },
@@ -328,7 +325,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ],
   },
   {
-    page: 11, chapters: [7], title: 'Radio path loss, link margin and capacity',
+    page: 11, reviewSlides: '39–41', chapters: [7], title: 'Radio path loss, link margin and capacity',
     overview: 'Move a receiver farther from its base station. First estimate how much signal power reaches it; then ask whether it can hear the signal and what rate the channel could support.',
     model: <>P<sub>1</sub> = P<sub>0</sub>(d<sub>0</sub>/d<sub>1</sub>)<sup>n</sup>. Extra loss = 10n log₁₀(d₁/d₀) dB. C = B log₂(1 + S/N).</>,
     method: [
@@ -359,7 +356,7 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ],
   },
   {
-    page: 12, chapters: [7], title: 'Radio multipath: echoes and symbol overlap',
+    page: 12, reviewSlides: '42–44', chapters: [7], title: 'Radio multipath: echoes and symbol overlap',
     overview: 'A car can receive a direct transmission and a copy reflected by a building. The building is not another IP router. Both waves carry the same transmission across one wireless link.',
     model: <>Arrival time τ = total path length / c. Delay spread Δτ = latest − earliest arrival. Compare Δτ / T<sub>s</sub> with one symbol period.</>,
     method: [

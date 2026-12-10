@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-`/#/student` lists the study guides. CSC 138 has chapters 1 through 7, labs, quizzes and a final review at `/#/student/csc138/final`. Open `/#/student/csc179/final` for topic notes and the 150-question software testing practice final. CSC 139 is marked “Coming Soon” for Prof. Abeer Abdel Khaleq’s upcoming class. Existing CSC 139 bookmarks still work. The portfolio also has `/#/teacher` and `/#/hiring` views.
+`/#/student` lists the study guides. CSC 138 has chapters 1 through 7, labs, quizzes and a final review at `/#/student/csc138/final`. At `/#/student/csc179/final`, take the 150-question software testing final or grade a single 15-question section. CSC 139 is marked “Coming Soon” for Prof. Abeer Abdel Khaleq’s upcoming class. Existing CSC 139 bookmarks still work. The portfolio also has `/#/teacher` and `/#/hiring` views.
 
 ## Verification
 
