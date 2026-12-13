@@ -1,6 +1,6 @@
 # CSC 179 final practice exam
 
-`/#/student/csc179/final` has 150 original questions for Dr. Ahmed Salem’s Software Testing and Quality Assurance course. The checklist is `Study Guide Questions.docx` in the CSC 179 Study Helper `training-materials/` collection. It contains 60 prompts under the ten headings below. The Fall 2026 `CSC 179` class folder supplies the lecture, inspection, quiz and project examples. The additional black-box decks are in the same collection as the checklist.
+`/#/student/csc179/final` has 150 original scored questions for Dr. Ahmed Salem’s Software Testing and Quality Assurance course. They follow the earlier `Study Guide Questions.docx` in the Study Helper `training-materials/` collection (60 prompts, ten topics). The Fall 2026 class folder supplies the lecture, inspection, quiz and project examples. The additional black-box decks are in the same collection as the earlier checklist.
 
 | Study guide heading | What to practice | Supporting material |
 | --- | --- | --- |
@@ -17,8 +17,16 @@
 
 The guide labels its second white-box heading “Lecture #5: White Box Testing, Path Testing”; the matching slide deck labels it Lecture 8. The site identifies this topic by **Path testing**, separately from black-box design. Examples specify whether both Boolean operands are evaluated: assigning a value to a short-circuited operand does not exercise that outcome. Complexity calculations state the connected-graph and decision-counting conventions.
 
-**Full exam** grades all 150 questions. **Single section** grades only the 15 questions in the selected topic: eight multiple choice, four true/false and three fill-ins. Each correct answer earns one point. You can submit a partial attempt; unanswered questions count as incorrect. Grading shows the correct answers and explanations. Fill-ins accept the listed equivalent terms and ignore capitalization and extra spaces.
+**Full exam** grades all 150 questions. **Single section** grades only the 15 questions in the selected topic: eight multiple choice, four true/false and three fill-ins. Each correct answer earns one point. You can submit a partial attempt; unanswered questions count as incorrect. After grading, scroll through the attempt to see each question’s result, correct answer and explanation. The full-exam topic scores also jump to that part of the review. Fill-ins accept the listed equivalent terms and ignore capitalization and extra spaces.
 
 A new attempt shuffles the questions within each topic and the answer options for each multiple-choice question. The browser saves both orders, the answers and the graded state for each attempt under `csc179-final-v1`. Resuming or choosing **Edit answers** keeps the same layout. A retry clears and reshuffles only the selected attempt. Attempts saved before option shuffling keep their original option order.
+
+## Written practice
+
+`/#/student/csc179/written` follows the **course-folder** `Fall2026/CSC 179/Study Guide Questions.docx`. This edition has 45 prompts. In lecture order the counts are 4, 4, 11, 3, 6, 3, 7, 4 and 3. Its Lecture 9 is **Path testing**. The website keeps the document’s prompts and order. The suggested response lengths and rubrics are study aids based on the lecture material, not an instructor answer key.
+
+The browser saves the selected prompt, drafts and completed rubric feedback in `csc179-written-v1`. Editing a response removes its old assessment. On compatible devices, **Check with on-device AI** uses the browser’s [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) to review one answer in English against its rubric. The first use can require a model download; opening the page does not start it. Each point gets a mark and a note, followed by one suggested next step. These assessments do not contribute to the 15- or 150-question score. Students can also use the rubric directly or copy the question, rubric and their answer into an AI tool they choose. The public site does not transmit written answers to an AI service or require an API key.
+
+For [personal provider feedback](../README.md#personal-ai-feedback-for-csc-179), follow **Set up your own AI provider** on the written practice page. The local launch command selects OpenAI, Anthropic Claude or Google Gemini. The server sends the current answer and course rubric only when the student requests a check. The same rubric and result validation apply across providers; API billing and data policies depend on the selected account.
 
 UI references: [W3C writing guidance](https://www.w3.org/WAI/tips/writing/) for descriptive page titles, headings and link text; [USWDS radio buttons](https://designsystem.digital.gov/components/radio-buttons/) for labeled, vertically arranged choices grouped by question.
