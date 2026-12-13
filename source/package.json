@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:openai": "vite --config scripts/personal.vite.mjs --mode openai",
+    "dev:claude": "vite --config scripts/personal.vite.mjs --mode claude",
+    "dev:gemini": "vite --config scripts/personal.vite.mjs --mode gemini",
     "build": "tsc -b && vite build",
     "publish:site": "npm run build && node scripts/publish.mjs",
     "check:mirror": "node scripts/check-mirror.mjs",

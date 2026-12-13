@@ -9,7 +9,7 @@
 .testing-mode { grid-column: 1 / -1; }
 .testing-mode .button { transition: none; }
 .testing-picker-field, .testing-blank, .testing-progress { display: grid; gap: 6px; font-size: 14px; }
-.testing-picker select, .testing-blank input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--theme-line); background: var(--theme-sheet); color: inherit; font: inherit; }
+.testing-picker select, .testing-blank input, .written-setup select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--theme-line); background: var(--theme-sheet); color: inherit; font: inherit; }
 .testing-progress progress { width: 100%; accent-color: var(--theme-accent); }
 .testing-topic { margin-block: 34px 18px; }
 .testing-topic header { margin-bottom: 20px; }
@@ -23,15 +23,29 @@
 .testing-choices label:has(:checked) { background: var(--theme-soft); }
 .testing-choices label:focus-within { outline: 2px solid var(--theme-accent); }
 .testing-blank { max-width: 36em; }
-.testing-exam .feedback { margin-bottom: 0; }
+.testing-question .feedback { clear: both; margin: 14px 0 0; overflow-wrap: anywhere; }
+.testing-question .feedback p { margin: 4px 0 0; }
+.testing-question .feedback.unanswered { background: var(--theme-soft); color: var(--theme-ink); }
+.testing-question:disabled .testing-choices label { min-height: 0; padding-block: 4px; cursor: default; }
 .testing-results { margin-top: 24px; }
 .testing-results ul { padding-left: 20px; }
 .testing-controls { border-top: 1px solid var(--theme-line); padding-top: 16px; }
 .testing-exam .button-row { flex-wrap: wrap; }
-.testing-controls > div + div, .testing-controls > button { margin-top: 20px; }
+.testing-controls > div + div { margin-top: 20px; }
+.testing-exam .written-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.written-setup { margin: 20px 0; overflow-wrap: anywhere; }
+.written-setup select { width: auto; max-width: 100%; }
+.written-setup li + li { margin-top: 10px; }
+.written-setup pre { padding: 8px 12px; background: var(--theme-sheet); white-space: pre-wrap; }
+.written-answer { margin: 20px 0; overflow-wrap: anywhere; }
+.written-answer .testing-blank { max-width: 100%; }
+.written-answer textarea { width: 100%; padding: 12px; resize: vertical; border: 1px solid var(--theme-line); color: var(--theme-ink); background: var(--theme-sheet); font: inherit; line-height: 1.6; }
+.written-answer details, .written-feedback { margin-block: 20px; }
+.written-answer details button { margin: 12px 10px 0 0; }
+.written-feedback { border-left: 3px solid var(--theme-accent); padding-inline-start: 16px; }
 @media (max-width: 600px) {
   .testing-exam { width: calc(100% - 28px); margin-top: 24px; }
-  .testing-picker { grid-template-columns: minmax(0, 1fr); }
+  .testing-picker, .testing-exam .written-picker { grid-template-columns: minmax(0, 1fr); }
   .testing-mode .button { flex: 1; padding-inline: 8px; }
   .testing-question { padding: 14px; }
 }

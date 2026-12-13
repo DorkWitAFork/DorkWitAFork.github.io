@@ -22,7 +22,7 @@ export default function App() {
 
   useEffect(() => {
     const title = route.section === 'course'
-      ? `${courseTitles[route.course]} | Spencer Le Bleu`
+      ? `${route.view === 'written' ? 'CSC 179 Written Practice' : courseTitles[route.course]} | Spencer Le Bleu`
       : `${route.section === 'home' ? 'Spencer Le Bleu' : route.section === 'student' ? 'My class study guides | Spencer Le Bleu' : route.section === 'teacher' ? 'Academic Work | Spencer Le Bleu' : 'Selected Projects | Spencer Le Bleu'}`
     document.title = title
   }, [route])
@@ -30,7 +30,7 @@ export default function App() {
   if (route.section === 'course') return <Suspense fallback={<p role="status">Loading course…</p>}>
     {route.course === 'csc138' && <NetworkCourse route={route} />}
     {route.course === 'csc139' && <OsCourse route={route} />}
-    {route.course === 'csc179' && <TestingCourse/>}
+    {route.course === 'csc179' && <TestingCourse written={route.view === 'written'}/>}
   </Suspense>
   if (route.section === 'student') return <StudentLibrary />
   if (route.section === 'teacher') return <TeacherPage />

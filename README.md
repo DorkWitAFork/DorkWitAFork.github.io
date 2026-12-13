@@ -11,7 +11,25 @@ npm ci
 npm run dev
 ```
 
-`/#/student` lists the study guides. CSC 138 has chapters 1 through 7, labs, quizzes and a final review at `/#/student/csc138/final`. At `/#/student/csc179/final`, take the 150-question software testing final or grade a single 15-question section. CSC 139 is marked “Coming Soon” for Prof. Abeer Abdel Khaleq’s upcoming class. Existing CSC 139 bookmarks still work. The portfolio also has `/#/teacher` and `/#/hiring` views.
+`/#/student` lists the study guides. CSC 138 has chapters 1 through 7, labs, quizzes and a final review at `/#/student/csc138/final`. At `/#/student/csc179/final`, take the 150-question software testing final or grade a single 15-question section. **Written practice** (`/#/student/csc179/written`) has the course guide’s 45 short-answer and essay prompts, with rubrics and optional on-device AI feedback. CSC 139 is marked “Coming Soon” for Prof. Abeer Abdel Khaleq’s upcoming class. Existing CSC 139 bookmarks still work. The portfolio also has `/#/teacher` and `/#/hiring` views.
+
+### Personal AI feedback for CSC 179
+
+Open **Set up your own AI provider** on the Written practice page for a walkthrough. The public page needs no key. For optional provider feedback, run a copy on your own computer:
+
+1. Install Node.js 22, download or clone this repo, and run `npm ci` in `source/`.
+2. Create `.env.csc179.local` in your **home folder**, outside the repo. That is `~/.env.csc179.local` on macOS, Linux or WSL, or `%USERPROFILE%\.env.csc179.local` on Windows. Choose a row below and replace `your-key-here` in that line with your own provider key. Never use a `VITE_` variable for a credential.
+
+   | Get a key | Line in the home file | Command in `source/` | Optional model override |
+   | --- | --- | --- | --- |
+   | [OpenAI](https://platform.openai.com/api-keys) | `OPENAI_API_KEY=your-key-here` | `npm run dev:openai` | `OPENAI_MODEL` |
+   | [Anthropic Claude](https://platform.claude.com/settings/keys) | `ANTHROPIC_API_KEY=your-key-here` | `npm run dev:claude` | `ANTHROPIC_MODEL` |
+   | [Google Gemini](https://aistudio.google.com/apikey) | `GEMINI_API_KEY=your-key-here` | `npm run dev:gemini` | `GEMINI_MODEL` |
+
+   On macOS, Linux or WSL, run `chmod 600 ~/.env.csc179.local`. You can also export the selected provider’s key in your terminal; then the server uses the environment rather than reading the file. An optional model override belongs alongside the key and must name a model that supports structured JSON on that provider’s API.
+3. Run the command for your provider, then open **<http://127.0.0.1:5174/#/student/csc179/written>**. The button names the provider you started. Clicking it sends only the selected question, rubric and written response to that provider using your account. Opening the page or typing does not make an API call.
+
+Provider pricing, quotas and data policies apply. Check access and billing with the provider if it denies a request. To stop or change providers, press **Ctrl+C**, then run the desired command. Keep the local server on loopback; do not share it through a tunnel. Browser drafts on this local URL are separate from those on GitHub Pages. Other AI tools can use the copyable grading prompt without connecting a key.
 
 ## Verification
 
