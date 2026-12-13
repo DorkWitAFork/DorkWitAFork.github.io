@@ -17,9 +17,11 @@
 
 The guide labels its second white-box heading “Lecture #5: White Box Testing, Path Testing”; the matching slide deck labels it Lecture 8. The site identifies this topic by **Path testing**, separately from black-box design. Examples specify whether both Boolean operands are evaluated: assigning a value to a short-circuited operand does not exercise that outcome. Complexity calculations state the connected-graph and decision-counting conventions.
 
-**Full exam** grades all 150 questions. **Single section** grades only the 15 questions in the selected topic: eight multiple choice, four true/false and three fill-ins. Each correct answer earns one point. You can submit a partial attempt; unanswered questions count as incorrect. After grading, scroll through the attempt to see each question’s result, correct answer and explanation. The full-exam topic scores also jump to that part of the review. Fill-ins accept the listed equivalent terms and ignore capitalization and extra spaces.
+**Full exam** grades all 150 questions. **Single section** grades only the 15 questions in the selected topic: eight multiple choice, four true/false and three fill-ins. **Course files to review** appears under the section title, before the questions. It names the original course files and identifies the relevant slides, PDF pages or exercises. Each correct answer earns one point. You can submit a partial attempt; unanswered questions count as incorrect. After grading, scroll through the attempt to see each question’s result, correct answer and explanation. The full-exam topic scores also jump to that part of the review. Fill-ins accept the listed equivalent terms and ignore capitalization and extra spaces.
 
 A new attempt shuffles the questions within each topic and the answer options for each multiple-choice question. The browser saves both orders, the answers and the graded state for each attempt under `csc179-final-v1`. Resuming or choosing **Edit answers** keeps the same layout. A retry clears and reshuffles only the selected attempt. Attempts saved before option shuffling keep their original option order.
+
+**Flash card version** uses the same question and choice order as the selected exam or section. Click the card or press Enter or Space to flip between the prompt and the correct answer with its explanation. The full deck spans all ten topics. Flipping and moving through cards do not count as answers.
 
 ## Written practice
 

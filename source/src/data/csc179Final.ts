@@ -8,7 +8,7 @@ export type TestingQuestion = {
 export type TestingTopic = {
   id: string
   title: string
-  source: string
+  readings: [filename: string, focus: string][]
   notes: string
   example: string
   questions: TestingQuestion[]
@@ -24,9 +24,15 @@ function blank(id: string, prompt: string, accepted: string[], explanation: stri
   return { id, prompt, kind: 'blank', accepted, explanation }
 }
 
+const pathTestingDeck = 'Lecture_#_8_Path_Testing_fall.pptx'
+const projectGuidelines = 'AirMatch Testing Project_and_Guidelines.pdf'
+
 export const testingTopics: TestingTopic[] = [
   {
-    id: 'systems', title: 'Systems and design thinking', source: 'Guide: Lecture 1 · Introduction and Fundamental Concepts, slides 2–33, 35–42',
+    id: 'systems', title: 'Systems and design thinking',
+    readings: [
+      ['Lecture_#1_Introdcution_and_Fundmental_Concepts.pptx', 'Slides 3–22 cover system types, boundaries and models. Review 29–34 for design thinking and 35–42 for the maturity levels.'],
+    ],
     notes: 'A system includes the parts that contribute to a goal and the relationships between them. A context diagram draws the boundary. A data-flow diagram shows what happens to the data inside it. A use-case diagram shows the goals that outside actors pursue.',
     example: 'For a library kiosk, put the patron and campus directory outside the kiosk boundary. “Borrow a book” is a use case. Looking up a loan record is a data-processing step. Watch a patron borrow a book before deciding which screen to redesign.',
     questions: [
@@ -48,7 +54,10 @@ export const testingTopics: TestingTopic[] = [
     ],
   },
   {
-    id: 'vv', title: 'Quality, verification and validation', source: 'Guide: Lecture 2 · Verification/Validation Concepts, slides 2–25',
+    id: 'vv', title: 'Quality, verification and validation',
+    readings: [
+      ['Lecture_#2_Verification_Validation.pptx', 'Slides 2–6 introduce quality and release criteria. Compare verification with validation on 8–18, then review regression testing and independent V&V on 22–25.'],
+    ],
     notes: 'For verification, name the artifact and the specification it must satisfy. For validation, name the user and the need the product must meet. A passing verification check is meaningful, but the specification itself can still be wrong.',
     example: 'The requirement says to print a paper ticket. Inspection confirms the kiosk does exactly that. A wheelchair user cannot reach the ticket slot. The implementation can match the requirement and still fail in use.',
     questions: [
@@ -70,7 +79,12 @@ export const testingTopics: TestingTopic[] = [
     ],
   },
   {
-    id: 'process', title: 'Test planning, reliability and metrics', source: 'Guide: Lecture 3 · V/V & Software Testing, slides 2–26 · Project expectations and assessment',
+    id: 'process', title: 'Test planning, reliability and metrics',
+    readings: [
+      ['Lecture_#3_V_V_Testing.pptx', 'Slides 5–11 cover defect detection, reliability estimation, stopping criteria and the four testing phases. Use 21–26 to review progress measures and distinguish an error, a fault and a failure.'],
+      ['Software Testing Project_Expectations and Assessment (1).docx', 'Read the test-report expectations for how to document test steps, expected results and evidence of a failure.'],
+      [projectGuidelines, 'On page 2, read “Quality counts for much more than quantity” for an example of why counting tests alone can mislead.'],
+    ],
     notes: 'First model the software and its environment. Then design cases, run and evaluate them, and measure progress. A defect-seeking suite stresses risky cases. A reliability study samples how the product will actually be used.',
     example: 'A thousand successful login tests say little about the untested refund path. A release report should name that gap, its likely impact, the version tested and the decision still needed.',
     questions: [
@@ -92,7 +106,11 @@ export const testingTopics: TestingTopic[] = [
     ],
   },
   {
-    id: 'modeling', title: 'Behavior and environment models', source: 'Guide: Lecture 4 · Modeling Software and the Software Environment, slides 2–39',
+    id: 'modeling', title: 'Behavior and environment models',
+    readings: [
+      ['Lecture_#4_Modeling_Software_&_Software_Environment.pptx', 'Trace the light switch and reservation states on slides 8–16. Review use cases on 17–34 and message order in sequence diagrams on 35–39.'],
+      [pathTestingDeck, 'Slides 4–10 distinguish system testing from acceptance testing.'],
+    ],
     notes: 'In a state model, ask what input is available now and what state follows. In a sequence diagram, follow the messages between participants in time order. Model external services and input histories as well as the program itself.',
     example: 'A lamp turns on at normal brightness, can go up to bright, and turns off from either setting. Turning it on after turning it off should give normal brightness again. A test that changes only the current input will miss a bug that remembers the old setting.',
     questions: [
@@ -114,7 +132,12 @@ export const testingTopics: TestingTopic[] = [
     ],
   },
   {
-    id: 'partitions', title: 'Black-box design, partitions and boundaries', source: 'Guide: Lecture 5 · Black Box Testing, slides 2–34 · Equivalence Partitioning / Classes hands-on exercise',
+    id: 'partitions', title: 'Black-box design, partitions and boundaries',
+    readings: [
+      ['lecture_#5_Verification_ &_ Validation_ Strategies_Black_Box_Testing.pptx', 'Slides 3–11 compare test-design approaches. Work through the equivalence classes on 12–25 and boundary values on 26–30.'],
+      ['Example - Equivalence Partitioning-1-1.pdf', 'Pages 1–2 group registration-form inputs into valid and invalid classes. Use the age table on page 2 to choose values at the limits.'],
+      ['Equivalence_Partitioning_ Classes_Hands_On_Exc-1.doc', 'Try the banking exercise: identify the allowed inputs before choosing representatives.'],
+    ],
     notes: 'Use the specification to group inputs the system should treat alike. Include invalid classes. Pick representatives, then test the edges separately. A useful test has a good chance of exposing a defect and earns its place in the suite by checking something other tests miss.',
     example: 'A workshop takes between 3 and 8 names, inclusive. Two, five and nine names represent three count classes. Two, three, four, seven, eight and nine names check the two boundaries. For a count test, keep the names themselves valid.',
     questions: [
@@ -136,7 +159,11 @@ export const testingTopics: TestingTopic[] = [
     ],
   },
   {
-    id: 'guessing', title: 'Error guessing and risk-based cases', source: 'Guide: Lecture 6 · Error Guessing, slides 2–15 · Software Testing Project Expectations',
+    id: 'guessing', title: 'Error guessing and risk-based cases',
+    readings: [
+      ['Lecture#6_Error Guessing.pptx', 'Slides 2–10 develop guesses from experience, including the login and date examples. Read 13–15 for the strengths and limits of this technique.'],
+      [projectGuidelines, 'Pages 8–9 give examples of edge cases and show what evidence makes a defect report reproducible.'],
+    ],
     notes: 'Start with a reason to suspect a failure: a previous defect, an ambiguous rule, a handoff between systems or a recent change. Turn it into a repeatable case with an expected result. Error guessing complements the cases you can derive systematically.',
     example: 'A registration team fixed duplicate confirmations last semester. In a test environment, repeat the same valid confirmation request. Check both the visible confirmation and the final booking count; a clean screen alone would miss a duplicate record.',
     questions: [
@@ -158,7 +185,11 @@ export const testingTopics: TestingTopic[] = [
     ],
   },
   {
-    id: 'rules', title: 'Decision tables, cause-effect graphs and quality requirements', source: 'Guide: Lecture 7 · Decision Tables & Cause Effect Graphing, slides 2–22 · NFR Quiz and inspection case study',
+    id: 'rules', title: 'Decision tables, cause-effect graphs and quality requirements',
+    readings: [
+      ['Lecture_#7_Decision_Table_&_Cause_Effect_Graphing.pptx', 'Slides 2–8 work through payroll rules one column at a time. Follow the cause-effect graphs and parcel examples on 9–22.'],
+      ['NFR_Quiz.docx', 'Compare the registration system’s performance and availability requirements. Which ones give you something measurable?'],
+    ],
     notes: 'A cause-effect graph links input conditions to observable effects with logic. Convert feasible combinations into decision-table columns. Each column is a rule: read its conditions together, then check all specified actions. A quality requirement needs a measurement and operating conditions.',
     example: 'A member gets free shipping if the order is at least $40 OR a valid voucher is present. Membership is still required. Test a nonmember with a voucher: it distinguishes the intended rule from one that wrongly lets the voucher override membership.',
     questions: [
@@ -180,7 +211,12 @@ export const testingTopics: TestingTopic[] = [
     ],
   },
   {
-    id: 'inspection', title: 'White-box coverage and static inspection', source: 'Guide: Lecture 8 · White Box & Static Testing · Lecture 8 Quiz · FR, NFR and code inspection exercises',
+    id: 'inspection', title: 'White-box coverage and static inspection',
+    readings: [
+      ['Lecture_#8_ Verification_&_Validation_ Software_Testing_Strategies_White_Box- (1).ppt', 'Read “Statement Coverage,” “Decision Coverage” and “Condition Coverage,” then “Static Testing” for inspections, walkthroughs and buddy checks.'],
+      ['Statement_D_C_ coverages-1.docx', 'Work the coverage calculations and compare what each percentage measures.'],
+      ['Lecture 8 Quiz.docx', 'Use the true/false questions to check when code actually has to run.'],
+    ],
     notes: 'The white-box lecture distinguishes testing low-level routines, testing the whole program with internal knowledge, observing or setting internal state, and measuring covered code. Static inspection reads a work product. Dynamic coverage measures what executed. Neither substitutes for checking the required outcome.',
     example: 'A test with member=true can execute the only statement inside “if member: applyCredit()”. Even if every executable statement ran, the decision may never have been false. Count executable statements, decision outcomes and individual conditions separately.',
     questions: [
@@ -202,7 +238,11 @@ export const testingTopics: TestingTopic[] = [
     ],
   },
   {
-    id: 'paths', title: 'Path testing and cyclomatic complexity', source: 'Guide: White Box Testing, Path Testing · Path Testing slides 11–24, 29–40, 44–51 · Path and coverage quizzes',
+    id: 'paths', title: 'Path testing and cyclomatic complexity',
+    readings: [
+      [pathTestingDeck, 'Slides 11–24 introduce control-flow graphs and cyclomatic complexity. Work the paths and test inputs on 29–40, then review the method’s limits on 44–51.'],
+      ['Path_Testing_W_Examples-1.docx', 'Start with “Path Testing Example #1”: count edges and nodes, then check the independent paths.'],
+    ],
     notes: 'Draw a control-flow graph, calculate complexity, select independent paths, then find inputs and expected results. For one connected graph with a single entry and exit use V(G) = E − N + 2. For binary decision nodes in that model, V(G) also equals the number of decisions plus one.',
     example: 'A routine checks the same unchanged quantity twice. A graph may appear to allow “quantity < 0” followed by “quantity > 10”. No input can make both true on that path. Count the graph structure, but separately justify which paths a test can actually execute.',
     questions: [
@@ -224,7 +264,12 @@ export const testingTopics: TestingTopic[] = [
     ],
   },
   {
-    id: 'integration', title: 'Unit and integration testing', source: 'Guide: Lecture 9 · Testing levels in Path Testing, slides 4–10 · Complexity, Coupling and Cohesion quiz',
+    id: 'integration', title: 'Unit and integration testing',
+    readings: [
+      [pathTestingDeck, 'Slides 4–10 introduce testing levels. Compare what you can observe in one unit with what you can observe when units interact.'],
+      ['Study Guide Questions.docx', 'In the earlier ten-topic guide, use “Unit & Integration Testing” for stubs, drivers and top-down versus bottom-up integration. The nine-lecture written guide ends with Path testing.'],
+      ['Cyclomati_Complexity_Couplinf_Cohesion_MCQ_Quiz.docx', 'Questions 3–6 distinguish dependencies between modules from responsibilities within a module.'],
+    ],
     notes: 'A unit test isolates one behavior. Integration tests check what passes between real components: values, units, errors, timing and state changes. In top-down testing, a stub stands in for a called component. In bottom-up testing, a driver stands in for its caller.',
     example: 'A checkout screen calls a pricing service. To test the screen before pricing exists, supply a stub returning a known price. To test the pricing service before the screen exists, use a driver to call it. Finally connect them: both can pass alone while one uses cents and the other expects dollars.',
     questions: [
