@@ -8,11 +8,18 @@
 .testing-picker { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: end; margin: 28px 0 4px; padding-top: 22px; border-top: 1px solid var(--theme-line); }
 .testing-mode { grid-column: 1 / -1; }
 .testing-mode .button { transition: none; }
+.testing-card-toggle { margin-inline-start: auto; }
+.testing-card-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--theme-accent); }
+.testing-card-toggle:has(:checked) { background: var(--theme-soft); border-color: var(--theme-accent); }
 .testing-picker-field, .testing-blank, .testing-progress { display: grid; gap: 6px; font-size: 14px; }
 .testing-picker select, .testing-blank input, .written-setup select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--theme-line); background: var(--theme-sheet); color: inherit; font: inherit; }
 .testing-progress progress { width: 100%; accent-color: var(--theme-accent); }
 .testing-topic { margin-block: 34px 18px; }
 .testing-topic header { margin-bottom: 20px; }
+.testing-readings { margin: 16px 0; padding: 12px 16px; border-left: 2px solid var(--theme-accent); background: var(--theme-soft); font-size: 14px; overflow-wrap: anywhere; }
+.testing-readings h3 { margin: 0 0 6px; font-size: 16px; }
+.testing-readings ul { margin: 0; padding-inline-start: 20px; }
+.testing-readings li + li { margin-top: 8px; }
 .testing-question { margin: 0 0 12px; padding: 18px 22px; min-width: 0; background: var(--theme-sheet); border: 1px solid var(--theme-line); }
 .testing-question legend { float: left; width: 100%; padding: 0 0 12px; font: 600 16px/1.55 var(--theme-sans); overflow-wrap: anywhere; }
 .testing-question legend small { display: block; margin-bottom: 5px; font-weight: 400; color: var(--theme-muted); }
@@ -32,6 +39,28 @@
 .testing-controls { border-top: 1px solid var(--theme-line); padding-top: 16px; }
 .testing-exam .button-row { flex-wrap: wrap; }
 .testing-controls > div + div { margin-top: 20px; }
+.testing-deck .button-row { justify-content: space-between; margin-top: 16px; }
+.testing-deck .testing-link { font-size: 14px; }
+.testing-card { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: var(--theme-ink); text-align: left; font: inherit; cursor: pointer; perspective: 1600px; }
+.testing-card-inner { display: grid; transform-style: preserve-3d; }
+.testing-card-inner[data-flipped="true"], .testing-card-back { transform: rotateY(180deg); }
+.testing-card-face { grid-area: 1 / 1; min-width: 0; min-height: 310px; display: flex; flex-direction: column; gap: 20px; padding: clamp(18px, 4vw, 36px); border: 1px solid var(--theme-line); background: var(--theme-sheet); backface-visibility: hidden; overflow-wrap: anywhere; line-height: 1.55; }
+.testing-card-face[aria-hidden="true"] { visibility: hidden; }
+.testing-card-face > span:first-child { margin-block: auto; }
+.testing-card-face strong { display: block; margin: 8px 0 16px; font-size: clamp(17px, 2.6vw, 21px); line-height: 1.4; }
+.testing-card-option { display: flex; gap: 12px; padding: 6px 0; }
+.testing-card-option b { flex: 0 0 1.25em; }
+.testing-card-option b, .testing-card-back strong { color: var(--theme-accent); }
+.testing-card-back { background: var(--theme-soft); }
+.testing-card-hint { display: flex; align-items: center; justify-content: center; gap: 8px; border-top: 1px solid var(--theme-line); padding-top: 14px; font-size: 14px; font-weight: 600; color: var(--theme-accent); }
+.testing-card:hover .testing-card-face { border-color: var(--theme-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .testing-card-inner { transition: transform .32s ease-in-out; }
+  .testing-card-face { transition: visibility 0s .16s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .testing-card * { transition-property: none; }
+}
 .testing-exam .written-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .written-setup { margin: 20px 0; overflow-wrap: anywhere; }
 .written-setup select { width: auto; max-width: 100%; }
@@ -43,9 +72,14 @@
 .written-answer details, .written-feedback { margin-block: 20px; }
 .written-answer details button { margin: 12px 10px 0 0; }
 .written-feedback { border-left: 3px solid var(--theme-accent); padding-inline-start: 16px; }
+@media (max-width: 850px) {
+  .testing-exam .testing-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .testing-card-toggle { margin-inline-start: 0; }
+}
 @media (max-width: 600px) {
   .testing-exam { width: calc(100% - 28px); margin-top: 24px; }
   .testing-picker, .testing-exam .written-picker { grid-template-columns: minmax(0, 1fr); }
-  .testing-mode .button { flex: 1; padding-inline: 8px; }
+  .testing-mode .button { text-align: center; padding-inline: 8px; }
+  .testing-deck .testing-link { order: 1; flex-basis: 100%; text-align: center; min-height: 44px; }
   .testing-question { padding: 14px; }
 }
