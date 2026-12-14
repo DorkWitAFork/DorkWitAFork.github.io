@@ -58,6 +58,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -68,6 +69,29 @@ jobs:
     needs: build
 
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify live Pages files against the checked mirror
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        shell: bash
+        run: |
+          # Pages can return HTTP 200 with an empty body. Allow time for the new files to propagate.
+          for file in index.html assets/*.js assets/*.css; do
+            url="${PAGE_URL%/}/${file#index.html}"
+            for delay in 0 5 15 30; do
+              sleep "$delay"
+              if curl --compressed --fail --silent --show-error --max-time 15 "$url" | cmp -s - "$file"; then
+                continue 2
+              fi
+              echo "Waiting for $url to match $file"
+            done
+            echo "::error::Pages served unexpected content for $url. Check the live response and rerun the deploy job if this is still the latest build."
+            exit 1
+          done

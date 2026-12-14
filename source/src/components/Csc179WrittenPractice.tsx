@@ -4,6 +4,7 @@ import { gradingProviders } from '../data/csc179Providers'
 import { checkWithPersonalServer, gradeWrittenAnswer, localGraderAvailability, type Availability } from '../lib/csc179Grader'
 import { answerLimit, portableGradingPrompt } from '../lib/csc179Rubric'
 import { readWrittenSession, writtenQuestions, writtenStorageKey, type WrittenDraft } from '../lib/csc179WrittenSession'
+import { FlashCardToggle, FlashDeck } from './Csc179FlashCards'
 
 const personalProvider: string | undefined = import.meta.env.DEV ? import.meta.env.CSC179_PERSONAL_GRADER : undefined
 const aiHelp = {
@@ -103,8 +104,9 @@ function PersonalGraderSetup() {
 
 export default function Csc179WrittenPractice() {
   const [session, setSession] = useState(readWrittenSession)
+  const [cardId, setCardId] = useState<string | null>(null)
   const [canSave, setCanSave] = useState(true)
-  const index = writtenQuestions.findIndex(q => q.id === session.current)
+  const index = writtenQuestions.findIndex(q => q.id === (cardId ?? session.current))
   const question = writtenQuestions[index]
   const lectureIndex = writtenLectures.findIndex(lecture => lecture.questions.includes(question))
   const lecture = writtenLectures[lectureIndex]
@@ -112,7 +114,10 @@ export default function Csc179WrittenPractice() {
     try { localStorage.setItem(writtenStorageKey, JSON.stringify(session)); setCanSave(true) }
     catch { setCanSave(false) }
   }, [session])
-  const select = (id: string) => { setSession(prev => ({ ...prev, current: id })) }
+  const select = (id: string) => {
+    if (cardId) setCardId(id)
+    else setSession(prev => ({ ...prev, current: id }))
+  }
   const step = (offset: number) => {
     select(writtenQuestions[index + offset].id)
     requestAnimationFrame(() => document.getElementById('written-question')?.focus())
@@ -123,15 +128,22 @@ export default function Csc179WrittenPractice() {
       <p>Work through the {writtenQuestions.length} short-answer and essay prompts in <cite>Study Guide Questions.docx</cite>. Write a response, then compare it with the rubric or request AI feedback.</p>
       <a className="testing-link" href="#/student/csc179/final">Return to the scored practice exam</a>
     </header>
-    <PersonalGraderSetup/>
+    {!cardId && <PersonalGraderSetup/>}
     <nav className="testing-picker written-picker" aria-label="Written practice navigation">
+      <div className="written-mode button-row">
+        <strong role="status">{cardId ? `Card ${index + 1} of ${writtenQuestions.length}` : `${lecture.questions.filter(q => session.drafts[q.id]?.text.trim()).length} of ${lecture.questions.length} responses drafted in Lecture ${lectureIndex + 1}.`}</strong>
+        <FlashCardToggle checked={!!cardId} onChange={enabled => setCardId(enabled ? session.current : null)}/>
+      </div>
       <label className="testing-picker-field">Lecture<select value={lectureIndex} onChange={e => select(writtenLectures[Number(e.target.value)].questions[0].id)}>{writtenLectures.map((l, i) => <option key={l.title} value={i}>{i + 1}. {l.title}</option>)}</select></label>
       <label className="testing-picker-field">Study guide question<select value={question.id} onChange={e => select(e.target.value)}>{lecture.questions.map(q => <option key={q.id} value={q.id}>{q.id} · {q.prompt}</option>)}</select></label>
     </nav>
-    <p className="lab-note">{lecture.questions.filter(q => session.drafts[q.id]?.text.trim()).length} of {lecture.questions.length} responses drafted in Lecture {lectureIndex + 1}. {canSave ? 'This browser saves your written answers and feedback.' : 'Browser storage is unavailable. Copy your work before leaving.'}</p>
+    {cardId ? <FlashDeck question={question} index={index} total={writtenQuestions.length}
+      onChange={next => setCardId(next === null ? null : writtenQuestions[next].id)}/> : <>
+    <p className="lab-note">{canSave ? 'This browser saves your written answers and feedback.' : 'Browser storage is unavailable. Copy your work before leaving.'}</p>
     <WrittenAnswer key={question.id} q={question} draft={session.drafts[question.id] ?? { text: '' }} save={draft => {
       setSession(prev => ({ ...prev, drafts: { ...prev.drafts, [question.id]: draft } }))
     }}/>
     <div className="button-row"><button className="button button-small button-ghost" disabled={index === 0} onClick={() => step(-1)}>Previous question</button><button className="button button-small" disabled={index === writtenQuestions.length - 1} onClick={() => step(1)}>Next question</button></div>
+    </>}
   </>
 }

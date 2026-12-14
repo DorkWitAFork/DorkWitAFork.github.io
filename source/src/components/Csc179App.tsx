@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { testingTopics, type TestingQuestion, type TestingTopic } from '../data/csc179Final'
-import { examQuestions, fullExam, isCorrect, newTestingAttempt, readTestingSession, scoreTestingQuestions, testingStorageKey, type TestingAttempt } from '../lib/csc179Exam'
-import { Icon } from './Icons'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { testingTopics as baseTopics, type TestingQuestion, type TestingTopic } from '../data/csc179Final'
+import { examQuestions, fullExam, isCorrect, newTestingAttempt, questionVersion, readTestingSession, scoreTestingQuestions, testingStorageKey, type TestingAttempt } from '../lib/csc179Exam'
+import { FlashCardToggle, FlashDeck, format } from './Csc179FlashCards'
 import { lazyCourseView } from './lazyCourseView'
 import './csc179.css'
 
-const format = { choice: 'Multiple choice', boolean: 'True or false', blank: 'Fill in the blank' } as const
 const verdict = { correct: 'Correct.', incorrect: 'Incorrect.', unanswered: 'Not answered.' }
 const WrittenPractice = lazyCourseView(() => import('./Csc179WrittenPractice'))
 
@@ -17,32 +16,6 @@ function orderedQuestions(topic: TestingTopic, attempt: TestingAttempt) {
 function orderedChoices(q: TestingQuestion, order?: number[]) {
   if (q.kind === 'blank') return []
   return order?.map(i => q.choices[i]) ?? q.choices
-}
-
-function FlashCard({ question: q, choiceOrder }: { question: TestingQuestion; choiceOrder?: number[] }) {
-  const [flipped, setFlipped] = useState(false)
-  const choices = orderedChoices(q, choiceOrder)
-  return <button type="button" className="testing-card" onClick={() => setFlipped(!flipped)}
-    aria-label={flipped ? 'Show question' : 'Show answer'} aria-describedby={flipped ? 'card-answer' : 'card-question'}>
-    <span className="testing-card-inner" data-flipped={flipped}>
-      <span className="testing-card-face" aria-hidden={flipped}>
-        <span id="card-question">
-          <span className="kicker">{format[q.kind]}</span>
-          <strong>{q.prompt}</strong>
-          {choices.map((choice, i) => <span className="testing-card-option" key={choice}><b>{String.fromCharCode(65 + i)}.</b> {choice}</span>)}
-        </span>
-        <span className="testing-card-hint"><Icon name="reset" size={16}/>Show answer</span>
-      </span>
-      <span className="testing-card-face testing-card-back" aria-hidden={!flipped}>
-        <span id="card-answer">
-          <span className="kicker">Correct answer</span>
-          <strong>{q.accepted[0]}</strong>
-          {q.explanation}
-        </span>
-        <span className="testing-card-hint"><Icon name="reset" size={16}/>Show question</span>
-      </span>
-    </span>
-  </button>
 }
 
 function AnswerFeedback({ question, response }: { question: TestingQuestion; response: string }) {
@@ -79,9 +52,12 @@ function ObjectivePractice() {
   const { scope } = session
   const isFull = scope === fullExam
   const attempt = session.attempts[scope]
+  const testingTopics = useMemo(() => baseTopics.map(t => ({
+    ...t, questions: t.questions.map(q => questionVersion(q, attempt.formats[q.id])),
+  })), [attempt.formats])
   const topicIndex = testingTopics.findIndex(t => t.id === (isFull ? session.examTopic : scope))
   const topic = testingTopics[topicIndex]
-  const bank = isFull ? examQuestions : topic.questions
+  const bank = isFull ? testingTopics.flatMap(t => t.questions) : topic.questions
   const count = (kind: TestingQuestion['kind']) => bank.filter(q => q.kind === kind).length
   const score = scoreTestingQuestions(bank, attempt.answers)
   const reviewAllTopics = isFull && attempt.graded && cardIndex === null
@@ -103,7 +79,7 @@ function ObjectivePractice() {
     const next = section?.id ?? fullExam
     if (next === scope) return
     if (card) setCardIndex(0)
-    const draft = session.attempts[next] ?? newTestingAttempt(section?.questions ?? examQuestions)
+    const draft = session.attempts[next] ?? newTestingAttempt(next)
     setSession(prev => ({ ...prev, scope: next, attempts: { ...prev.attempts, [next]: draft } }))
   }
   const goToTopic = (next: TestingTopic) => {
@@ -124,15 +100,15 @@ function ObjectivePractice() {
     requestAnimationFrame(() => scoreHeading.current?.focus())
   }
   const restart = () => {
-    if (!window.confirm(`Clear the answers for ${isFull ? 'the full exam' : topic.title} and reshuffle the questions and multiple-choice options?`)) return
-    const fresh = newTestingAttempt(bank)
+    if (!window.confirm(`Clear the answers for ${isFull ? 'the full exam' : topic.title} and reshuffle the question formats, order and choices?`)) return
+    const fresh = newTestingAttempt(scope, attempt)
     setSession(prev => ({ ...prev, examTopic: isFull ? testingTopics[0].id : prev.examTopic, attempts: { ...prev.attempts, [scope]: fresh } }))
     requestAnimationFrame(() => topicHeading.current?.focus())
   }
 
   return <>
       <header className="testing-intro"><p className="kicker">CSC 179 · Software Testing and Quality Assurance · Dr. Ahmed Salem</p><h1>Final practice exam</h1>
-        <p>Take the full exam, get a score for one section, or write a response to a lecture question. Each new scored attempt shuffles question order and multiple-choice options.</p>
+        <p>Take the full exam, practice one section, or write a response to a lecture question. On a new attempt, the same concept can appear as multiple choice, true/false or a fill-in.</p>
         <details><summary>What to study</summary><p>These original questions follow the lecture topics in <cite>Study Guide Questions.docx</cite>. Each topic includes notes, a worked example and the course sources.</p><ol>{testingTopics.map(t => <li key={t.id}><button type="button" className="testing-link" onClick={() => goToTopic(t)}>{t.title}</button></li>)}</ol></details>
       </header>
 
@@ -141,10 +117,7 @@ function ObjectivePractice() {
           <button className={`button button-small${isFull ? '' : ' button-ghost'}`} aria-pressed={isFull} onClick={() => chooseScope()}>Full exam · {examQuestions.length} questions</button>
           <button className={`button button-small${isFull ? ' button-ghost' : ''}`} aria-pressed={!isFull} onClick={() => chooseScope(activeTopic)}>Single section · {activeTopic.questions.length} questions</button>
           <a className="button button-small button-ghost" href="#/student/csc179/written">Written practice</a>
-          <label className="button button-small button-ghost testing-card-toggle">
-            <input type="checkbox" checked={!!card} onChange={e => setCardIndex(e.target.checked ? firstQuestion(topic) : null)}/>
-            Flash card version
-          </label>
+          <FlashCardToggle checked={!!card} onChange={enabled => setCardIndex(enabled ? firstQuestion(topic) : null)}/>
         </div>
         {!reviewAllTopics && <div className="testing-picker-field"><label htmlFor="testing-topic-select">{isFull ? 'Exam topic' : 'Practice section'}</label><select id="testing-topic-select" value={activeTopic.id} onChange={event => goToTopic(testingTopics[event.target.selectedIndex])}>{testingTopics.map((t, i) => <option value={t.id} key={t.id}>{i + 1}. {t.title}</option>)}</select></div>}
         <div className="testing-progress">
@@ -152,15 +125,8 @@ function ObjectivePractice() {
           <progress value={card ? card.index + 1 : score.answered} max={bank.length} aria-label={card ? 'Card position' : 'Questions answered'}/>
         </div>
       </nav>
-      {card ? <section className="testing-deck" aria-label="Flash cards">
-        <p className="lab-note">Select the card to flip it. Flash cards don’t affect your score.</p>
-        <FlashCard key={`${scope}-${card.question.id}`} question={card.question} choiceOrder={attempt.choiceOrder[card.question.id]}/>
-        <div className="button-row">
-          <button className="button button-small button-ghost" disabled={card.index === 0} onClick={() => setCardIndex(card.index - 1)}>Previous card</button>
-          <button className="testing-link" onClick={() => setCardIndex(null)}>Exit flash cards</button>
-          <button className="button button-small" disabled={card.index === deck.length - 1} onClick={() => setCardIndex(card.index + 1)}>Next card</button>
-        </div>
-      </section> : <>
+      {card ? <FlashDeck key={scope} question={card.question} choices={orderedChoices(card.question, attempt.choiceOrder[card.question.id])}
+        index={card.index} total={deck.length} onChange={setCardIndex}/> : <>
       <p className="lab-note">{count('choice')} multiple choice, {count('boolean')} true/false and {count('blank')} fill in the blank. Capitalization does not matter for written answers.<br/>{canSave ? 'This browser saves the full exam and each section separately.' : 'Browser storage is unavailable. Keep this page open to retain your answers.'}</p>
 
       {attempt.graded && <section className="lab-panel testing-results" aria-labelledby="testing-score"><h2 ref={scoreHeading} tabIndex={-1} id="testing-score">{isFull ? 'Exam results' : 'Section results'}</h2>

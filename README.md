@@ -53,6 +53,8 @@ Playwright tests the built artifact using a local Python 3 static server on port
 
 The [Pages workflow](.github/workflows/deploy-pages.yml) checks pull requests to `main`. On `main` it deploys `source/dist/`. The build includes the `/csc138/` bookmark redirect, `/csc173/`, the standalone final practice quiz and their public stylesheets. Preserve the independent browser records (`csc138-progress-v1`, `csc139-progress-v1` and `csc179-final-v1`) when changing routes or lessons.
 
+After deployment the workflow compares the live homepage, JavaScript and CSS with the checked mirror. If Pages serves empty files with HTTP 200, rerun the **deploy** job for the latest `main` commit. If a course still fails in an open tab, hard-refresh the page.
+
 ## Coding tools
 
 [AGENTS.md](AGENTS.md#code-review-workflow) defines the review order and links the offline rubrics. Open the repository root in your coding tool.
