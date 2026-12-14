@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { testingTopics } from '../src/data/csc179Final'
+import { questionVersion } from '../src/lib/csc179Exam'
 
 test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([])
@@ -73,11 +74,11 @@ test('CSC 179: answer each format, resume on another topic, grade and start over
   const busChoices = page.getByRole('group', { name: /A bus tracker/ }).locator('label')
   const firstChoices = await busChoices.allTextContents()
   await page.getByRole('radio', { name: 'It exchanges information across its boundary' }).check()
-  await page.getByRole('group', { name: /explicitly defined as closed/ }).getByRole('radio', { name: 'False', exact: true }).check()
+  await page.getByRole('group', { name: /live weather updates/ }).getByRole('radio', { name: 'False', exact: true }).check()
   await page.getByRole('group', { name: /configuration snapshot/ }).getByRole('textbox').fill('  StAtIc  ')
   await page.getByRole('combobox', { name: 'Exam topic', exact: true }).selectOption('integration')
-  const stub = page.getByRole('group', { name: /replacement that is called by the real higher-level module/ })
-  const driver = page.getByRole('group', { name: /in place of an unfinished caller/ })
+  const stub = page.getByRole('group', { name: /stand-in for the pricing service/ })
+  const driver = page.getByRole('group', { name: /test program sends orders/ })
   await stub.getByRole('textbox').fill(' TeSt   STUB ')
   await driver.getByRole('textbox').fill('stub')
   await page.reload()
@@ -91,16 +92,16 @@ test('CSC 179: answer each format, resume on another topic, grade and start over
   await expect(explanations).toHaveCount(150)
   await expect(stub).toContainText('Correct.')
   await expect(stub).toContainText('Correct answer: stub')
-  await expect(stub.getByText(/That replacement is a stub because/)).toBeVisible()
+  await expect(stub.getByText(/it receives the call and supplies a predictable response/)).toBeVisible()
   await expect(driver).toContainText('Incorrect.')
   await expect(driver).toContainText('Your answer: stub')
   await expect(driver).toContainText('Correct answer: driver')
   await expect(driver.getByText(/it replaces the caller/)).toBeVisible()
   await expect(stub.getByRole('textbox')).toBeDisabled()
-  const voucher = page.getByRole('group', { name: /For free shipping = member/ })
+  const voucher = page.getByRole('group', { name: /Two stores use these rules for free shipping/ })
   await expect(voucher).toContainText('Not answered.')
   await expect(voucher).toContainText('Correct answer: Nonmember, total 20, voucher')
-  await expect(voucher.getByText(/In the mistaken rule the voucher alone is enough/)).toBeVisible()
+  await expect(voucher.getByText(/the voucher alone is enough/)).toBeVisible()
   await results.getByRole('button', { name: 'Systems and design thinking: 3/15' }).click()
   const systems = page.getByRole('region', { name: 'Systems and design thinking', exact: true })
   await expect(systems.getByRole('heading')).toBeFocused()
@@ -143,7 +144,7 @@ test('CSC 179: grade 15 questions, revisit two sections and reshuffle just one',
   const fullResults = page.getByRole('region', { name: 'Exam results' })
   await expect(fullResults).toContainText('1 / 150 correct')
   const fullOrder = await order()
-  const discountChoices = page.getByRole('group', { name: /A pure discount function/ }).locator('label')
+  const discountChoices = page.getByRole('group', { name: /runs a discount function/ }).locator('label')
   const oldChoices = await discountChoices.allTextContents()
 
   await page.evaluate(() => { Math.random = () => 0 })
@@ -156,7 +157,10 @@ test('CSC 179: grade 15 questions, revisit two sections and reshuffle just one',
   const firstChoices = await discountChoices.allTextContents()
   expect(firstChoices).not.toEqual(oldChoices)
   const topic = testingTopics.find(t => t.id === 'integration')!
-  for (const q of topic.questions) {
+  const formats = () => page.evaluate(() => JSON.parse(localStorage.getItem('csc179-final-v1')!).attempts.integration.formats)
+  const firstFormats = await formats()
+  for (const base of topic.questions) {
+    const q = questionVersion(base, firstFormats[base.id])
     const question = page.getByRole('group', { name: q.prompt })
     if (q.kind === 'blank') await question.getByRole('textbox').fill(q.id === 'int-driver-name' ? 'stub' : q.accepted[0])
     else await question.getByRole('radio', { name: q.accepted[0], exact: true }).check()
@@ -165,7 +169,7 @@ test('CSC 179: grade 15 questions, revisit two sections and reshuffle just one',
   await grade.click()
   await expect(results).toContainText('14 / 15 correct (93%)')
   await expect(page.getByText('Explanation:', { exact: true })).toHaveCount(15)
-  await expect(page.getByRole('group', { name: /A pure discount function/ })).toContainText('They do not exercise real component interactions.')
+  await expect(page.getByRole('group', { name: /runs a discount function/ })).toContainText('whether the screen displays the totals correctly')
 
   await picker.selectOption('systems')
   await page.getByRole('group', { name: /configuration snapshot/ }).getByRole('textbox').fill('StAtIc')
@@ -179,7 +183,7 @@ test('CSC 179: grade 15 questions, revisit two sections and reshuffle just one',
   expect(await order()).toEqual(firstOrder)
   await expect(discountChoices).toHaveText(firstChoices)
   await results.getByRole('button', { name: 'Edit answers' }).click()
-  const driver = page.getByRole('group', { name: /in place of an unfinished caller/ }).getByRole('textbox')
+  const driver = page.getByRole('group', { name: /test program sends orders/ }).getByRole('textbox')
   await expect(driver).toHaveValue('stub')
   await driver.fill('DRIVER')
   await grade.click()
@@ -196,6 +200,7 @@ test('CSC 179: grade 15 questions, revisit two sections and reshuffle just one',
   page.once('dialog', dialog => dialog.accept())
   await results.getByRole('button', { name: 'Retry this section' }).click()
   await expect(page.getByText('0 of 15 answered', { exact: true })).toBeVisible()
+  expect(await formats()).not.toEqual(firstFormats)
   expect(await order()).not.toEqual(firstOrder)
   await expect(discountChoices).not.toHaveText(firstChoices)
   await expect(driver).toHaveValue('')

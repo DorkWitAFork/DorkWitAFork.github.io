@@ -9,14 +9,16 @@ const feedback = { checks: question.rubric.map(() => ({ mark: 'Partial', note: '
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clear() })
 
 describe('written exam practice', () => {
-  it('maps the nine course-guide lectures in order and gives every prompt a rubric', () => {
+  it('maps the nine course-guide lectures in order and gives every prompt a rubric and a distinct sample answer', () => {
     expect(writtenLectures.map(l => l.questions.length)).toEqual([4, 4, 11, 3, 6, 3, 7, 4, 3])
     writtenLectures.forEach((l, i) => l.questions.forEach((q, j) => {
       expect(q.id).toBe(`${i + 1}.${j + 1}`)
       expect(q.rubric.length).toBeGreaterThan(1)
       expect(q.rubric.every(point => point.trim())).toBe(true)
+      expect(q.sampleAnswer.trim()).not.toBe('')
     }))
     expect(new Set(writtenQuestions.map(q => q.prompt)).size).toBe(45)
+    expect(new Set(writtenQuestions.map(q => q.sampleAnswer)).size).toBe(45)
   })
 
   it('keeps a usable draft if its stored assessment is invalid or its prompt has retired', () => {
