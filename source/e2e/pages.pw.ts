@@ -284,10 +284,29 @@ test('CSC 179: navigate the full flash deck across topics and switch into a 15-c
   await expect(front).toBeVisible()
 })
 
-test('a missing course chunk offers a way back and can recover on reload', async ({ page }) => {
+test('a cached empty CSC 179 module recovers automatically on the same exam URL', async ({ page }) => {
+  const url = '/?from=bookmark#/student/csc179/final'
+  // Playwright routing disables HTTP caching. Keep serving the empty module until a fresh fetch.
+  let empty = true
+  await page.route('**/assets/Csc179App-*.js', route => {
+    if (route.request().resourceType() === 'fetch') empty = false
+    return empty ? route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }) : route.continue()
+  })
+  await page.goto(url)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Final practice exam')
+  await expect(page).toHaveURL(url)
+  await expect(page.getByRole('checkbox', { name: 'Flash card version' })).toBeVisible()
+})
+
+test('a persistently missing course chunk stops after one automatic retry and offers a manual reload', async ({ page }) => {
   const chunk = '**/assets/OsApp-*.js'
-  await page.route(chunk, route => route.fulfill({ status: 404, body: '' }))
+  let requests = 0
+  await page.route(chunk, route => {
+    requests++
+    return route.fulfill({ status: 404, body: '' })
+  })
   await page.goto('/#/student/csc139/dashboard')
+  await expect.poll(() => requests).toBe(2)
   await expect(page.getByRole('alert')).toContainText('Could not load')
   await expect(page.getByRole('link', { name: 'All study guides' })).toHaveAttribute('href', '#/student')
   await page.unroute(chunk)
